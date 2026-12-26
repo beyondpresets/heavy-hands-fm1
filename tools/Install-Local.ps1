@@ -61,13 +61,13 @@ if (-not $SkipBuild) {
     }
     if ([string]::IsNullOrWhiteSpace($source)) {
         Say ''
-        Say 'Enter the GitHub repository address (for example https://github.com/orion-musica/DRUM-PETER).'
+        Say 'Enter the GitHub repository address (for example https://github.com/beyondpresets/heavy-hands-fm1).'
         Say 'No repository yet? Press Enter to use a placeholder address for a local test.'
         $answer = Read-Host 'Address'
         if ($answer -match '^https://github\.com/[^/\s]+/[^/\s]+') {
             $source = ($answer.TrimEnd('/')) + '/archive/refs/heads/main.zip'
         } else {
-            $source = 'https://github.com/orion-musica/DRUM-PETER/archive/refs/heads/main.zip'
+            $source = 'https://github.com/beyondpresets/heavy-hands-fm1/archive/refs/heads/main.zip'
             Say 'Placeholder address: build again with the real address before you publish.' 'Yellow'
         }
     }

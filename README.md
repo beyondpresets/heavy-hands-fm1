@@ -4,13 +4,13 @@
 
 **A drum machine firmware for the M-VAVE FM-1: 808, 909, 606 and 707 kits, eight built-in songs, TR-style step keys and button lights that blink with a purpose.**
 
-[![build](https://github.com/orion-musica/DRUM-PETER/actions/workflows/build.yml/badge.svg)](https://github.com/orion-musica/DRUM-PETER/actions/workflows/build.yml)
+[![build](https://github.com/beyondpresets/heavy-hands-fm1/actions/workflows/build.yml/badge.svg)](https://github.com/beyondpresets/heavy-hands-fm1/actions/workflows/build.yml)
 ![license](https://img.shields.io/badge/license-GPL--3.0%20%2B%20SDK%20exception-2f2d28)
 ![device](https://img.shields.io/badge/device-M--VAVE%20FM--1-2f2d28)
 ![status](https://img.shields.io/badge/status-beta%200.3-fc7a57)
 
-[**Website & web installer**](https://orion-musica.github.io/DRUM-PETER/) ·
-[Manual](https://orion-musica.github.io/DRUM-PETER/manual/) ·
+[**Website & web installer**](https://beyondpresets.github.io/heavy-hands-fm1/) ·
+[Manual](https://beyondpresets.github.io/heavy-hands-fm1/manual/) ·
 [Install](#installation) ·
 [Quick start](#quick-start) ·
 [Build](#building-from-source) ·
@@ -45,7 +45,7 @@
 ## What it is
 
 One drum machine, one job: special tasks for my brother. Heavy Hands is a fork of
-[3310](https://github.com/orion-musica/3310_FM-1), itself built on M-VAVE's official
+[Lost Hours](https://github.com/beyondpresets/lost-hours-fm1), itself built on M-VAVE's official
 [FM1 Open V14](https://github.com/m-vave/fm1_open). It uses the **Fala 240** screen style of
 Beyond Presets (large letters, five strong colours) and turns the instrument into a drum machine only: four kits on four tracks, one row per drum,
 sixteen steps, the white keys as step buttons and the black keys as drum pads.
@@ -72,12 +72,12 @@ factory bank of 128 DX7 voices that they used.
 ## Installation
 
 1. **Back up.** Export the projects, voices and samples you want to keep.
-2. **Open the installer** at <https://orion-musica.github.io/DRUM-PETER/install/> in desktop **Chrome or Edge**.
+2. **Open the installer** at <https://beyondpresets.github.io/heavy-hands-fm1/install/> in desktop **Chrome or Edge**.
 3. **Connect** the FM-1 with a USB data cable, press **START INSTALLER**, then **Connect device**, and allow MIDI / SysEx.
 4. **From stock V15** the first time: click **Enable force flash and reconnect**.
 5. **Install** and keep the FM-1 connected until the installer says it is done.
 
-The firmware file is also attached to every [release](https://github.com/orion-musica/DRUM-PETER/releases)
+The firmware file is also attached to every [release](https://github.com/beyondpresets/heavy-hands-fm1/releases)
 as `drum-peter.fwsc`, with its SHA-256. To go back, open the installer and choose **Restore original V15**.
 
 ## Quick start
@@ -91,7 +91,7 @@ as `drum-peter.fwsc`, with its SHA-256. To go back, open the installer and choos
 5. Turn **K2** for the velocity of the step you touched last, **K3** for its probability, **K4** to tune the drum.
 6. Press **SAVE** for the project menu: 1 save, 2 load saved, 3 load template (the 8 songs), 4 new project.
 
-The [manual](https://orion-musica.github.io/DRUM-PETER/manual/) explains every control and page.
+The [manual](https://beyondpresets.github.io/heavy-hands-fm1/manual/) explains every control and page.
 
 ## Controls
 
@@ -171,7 +171,7 @@ Double-click `INSTALL-DRUM-PETER.bat`: it finds the toolchain, builds everything
 
 ```powershell
 $env:FM1_PI32_TOOLCHAIN = 'C:\JL\pi32'
-$env:FM1_SOURCE_URL = 'https://github.com/orion-musica/DRUM-PETER/archive/refs/heads/main.zip'
+$env:FM1_SOURCE_URL = 'https://github.com/beyondpresets/heavy-hands-fm1/archive/refs/heads/main.zip'
 .\tools\Make-Site.ps1        # firmware + installer + site in docs\
 .\tools\Build-Web.ps1 -LocalPreview   # browser preview only
 ```
