@@ -24,6 +24,7 @@
 #define FA_CREAM  0xffddU /* empty field             #fffcf0 */
 #define FA_GREY   0xd6b8U /* off, muted              #d9d5c6 */
 
+#define FA_FN static __attribute__((noinline, unused))
 static struct { uint16_t *px; int x0, y0, x1, y1; } fa_target;
 
 static inline uint16_t fa_mix(uint16_t under, uint16_t over, unsigned a) /* a 0..32 */
@@ -37,7 +38,7 @@ static int fa_min(int a, int b) { return a < b ? a : b; }
 static int fa_max(int a, int b) { return a > b ? a : b; }
 
 /* Nothing to compose here: outside the strip, or only marking. */
-static __attribute__((noinline)) int fa_skip(int x, int y, int w, int h)
+FA_FN int fa_skip(int x, int y, int w, int h)
 {
     if (w <= 0 || h <= 0) return 1;
     if (FA_MARKING) {
@@ -57,7 +58,7 @@ static unsigned fa_inset(int j, int h, int r)
     for (unsigned bit = 1U << 13; bit; bit >>= 1) if ((s | bit) * (s | bit) <= n) s |= bit;
     return (unsigned)r * 32U - fa_min((int)s, r * 32);
 }
-static void fa_box(int x, int y, int w, int h, int r, uint16_t color)
+FA_FN void fa_box(int x, int y, int w, int h, int r, uint16_t color)
 {
     if (fa_skip(x, y, w, h)) return;
     for (int row = fa_max(y, fa_target.y0); row < fa_min(y + h, fa_target.y1); ++row) {
@@ -72,8 +73,8 @@ static void fa_box(int x, int y, int w, int h, int r, uint16_t color)
  * and the second liquid stop at the cut boxes (x, y, w, h), where text sits. */
 typedef struct { int x, y, w, h; } fa_rect;
 typedef struct { uint16_t fill, second, empty; uint8_t radius, wave, line, band; } fa_look;
-static int fa_cover(int v) { return v <= -8 ? 0 : v >= 8 ? 32 : (v + 8) * 2; } /* 1/16 px to 0..32 */
-static __attribute__((noinline)) void fa_tank(int x, int y, int w, int h, int level, const fa_look *k, const fa_rect *cut, unsigned cuts)
+FA_FN int fa_cover(int v) { return v <= -8 ? 0 : v >= 8 ? 32 : (v + 8) * 2; } /* 1/16 px to 0..32 */
+FA_FN void fa_tank(int x, int y, int w, int h, int level, const fa_look *k, const fa_rect *cut, unsigned cuts)
 {
     if (fa_skip(x, y, w, h)) return;
     int half = k->line * 8;
@@ -213,7 +214,7 @@ static int fa_width(const fa_font *f, int size, const char *s)
     return (units * size + 100) / 200;
 }
 /* align 0 left, 1 centre, 2 right. y is the baseline. */
-static __attribute__((noinline)) void fa_text(const fa_font *f, int size, int x, int y, const char *s, uint16_t color, int align)
+FA_FN void fa_text(const fa_font *f, int size, int x, int y, const char *s, uint16_t color, int align)
 {
     int w = fa_width(f, size, s);
     if (align) x -= align == 1 ? w / 2 : w;
@@ -226,20 +227,30 @@ static __attribute__((noinline)) void fa_text(const fa_font *f, int size, int x,
     }
 }
 /* An icon fills a size x size square whose top left corner is x, y. */
-static __attribute__((noinline)) void fa_icon(char icon, int x, int y, int size, uint16_t color)
+FA_FN void fa_icon(char icon, int x, int y, int size, uint16_t color)
 {
     if (fa_skip(x, y, size, size)) return;
     const uint8_t *g = fa_find(&fa_icons, icon);
     if (g) fa_shape(g, (float)x, (float)(y + size), (float)size / 200.0f, color);
 }
-/* "DARK MATTER" to "Dark matter"; a letter next to a digit stays as it is. */
-static __attribute__((unused)) void fa_nice(char *out, const char *in, unsigned size)
+/* "DARK MATTER" to "Dark matter". Kept as they are: text that already has small
+ * letters, words without a vowel (BPM, CH), letters beside a digit (K1) and a
+ * letter on its own (PRELUDE IN C). */
+FA_FN void fa_nice(char *out, const char *in, unsigned size)
 {
-    unsigned n = 0, first = 1;
-    for (; in[n] && n + 1U < size; ++n) {
-        unsigned upper = in[n] >= 'A' && in[n] <= 'Z', digit = in[n + 1] >= '0' && in[n + 1] <= '9';
-        out[n] = (char)(upper && !first && !digit ? in[n] + 32 : in[n]);
-        if (upper || (in[n] >= 'a' && in[n] <= 'z')) first = 0;
+    unsigned n = 0, start = 0, first = 1, vowel = 0, small = 0;
+    for (; in[n] && n + 1U < size; ++n) small |= in[n] >= 'a' && in[n] <= 'z';
+    for (n = 0;; ++n) {
+        char c = n + 1U < size ? in[n] : 0;
+        if (c >= 'A' && c <= 'Z') { vowel |= c == 'A' || c == 'E' || c == 'I' || c == 'O' || c == 'U' || c == 'Y'; continue; }
+        /* The word is start..n. */
+        unsigned keep = small || !vowel || (c >= '0' && c <= '9');
+        for (unsigned i = start; i < n; ++i) out[i] = keep || (first && i == start) ? in[i] : (char)(in[i] + 32);
+        if (n > start) first = 0;
+        if (!c) break;
+        out[n] = c;
+        if (c == ' ' && n && in[n - 1] == ' ') first = 1; /* a new part of the line */
+        start = n + 1U; vowel = 0;
     }
     while (n && out[n - 1] == ' ') --n;
     out[n] = 0;

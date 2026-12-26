@@ -1,0 +1,71 @@
+# Every editor page of FM1 Open, in the Fala style.
+boot
+tap 4
+wait 300
+shot env
+tap 4
+tap 5
+wait 300
+shot lfo
+tap 5
+tap 2
+wait 300
+shot fx-track
+turn 6 1
+wait 300
+shot fx-shared
+turn 6 1
+wait 300
+shot fx-delay
+tap 8
+tap 11
+wait 300
+shot steps
+turn 1 1
+wait 300
+shot steps-2
+turn 1 1
+wait 300
+shot steps-3
+turn 1 1
+wait 300
+shot steps-4
+turn 1 1
+wait 300
+shot steps-5
+turn 1 1
+wait 300
+shot steps-6
+turn 1 1
+wait 300
+shot steps-7
+turn 1 1
+wait 300
+shot steps-8
+tap 8
+tap 11
+wait 200
+button 11 1
+wait 900
+button 11 0
+wait 300
+shot actions
+tap 8
+tap 6
+wait 300
+shot tone
+turn 1 1
+wait 300
+shot tone-2
+tap 8
+button 10 1
+wait 900
+button 10 0
+wait 300
+shot arp
+turn 1 1
+wait 300
+shot arp-2
+tap 8
+wait 300
+shot home

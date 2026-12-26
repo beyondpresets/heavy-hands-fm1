@@ -542,7 +542,7 @@ static void dp_draw(const struct groove_view v[8])
     if (dx7) decimal(value[3], sel->volume, 1);
     else if (groove_tone_copy(track, pads ? drum : 0, values) < 0) strcpy(value[3], "--");
     else decimal(value[3], values[pads ? dp_tune_parameter(track, drum) : 0], 1);
-    const char *const labels[4] = {pads ? "DRUM" : "NOTE", "VELO", "CHANCE", pads ? "TUNE" : dx7 ? "VOLUME" : "CUTOFF"};
+    const char *const labels[4] = {pads ? "DRUM" : "NOTE", "VELO", "PROB", pads ? "TUNE" : dx7 ? "VOLUME" : "CUTOFF"};
     for (unsigned i = 0; i < 4; ++i) {
         knob_note(i, labels[i], value[i]);
         uint32_t sig = signature(signature(i, labels[i], (unsigned)strlen(labels[i])), value[i], (unsigned)strlen(value[i]));

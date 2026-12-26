@@ -34,8 +34,11 @@ static __attribute__((noinline, unused)) void fa_chip(unsigned i, const char *la
     fa_box(x, y, 114, 29, 0, FA_INK);
     fa_box(x, y, 114, 29, 10, color);
     fa_nice(line, label, sizeof line);
+    int big = fa_width(&fa_label, 20, value) > 66 ? 18 : 20, room = 93 - fa_width(&fa_label, big, value);
+    for (unsigned n = (unsigned)strlen(line); n && fa_width(&fa_label, 18, line) > room;) line[--n] = 0; /* cut the name, never the value */
+    if (strlen(line) < 3U && strlen(label) > 2U) line[0] = 0;
     fa_text(&fa_label, 18, x + 9, y + 21, line, FA_INK, 0);
-    fa_text(&fa_label, 20, x + 106, y + 21, value, FA_INK, 2);
+    fa_text(&fa_label, big, x + 106, y + 21, value, FA_INK, 2);
 }
 /* One of four list rows under the name bar. */
 static __attribute__((noinline, unused)) void fa_list(unsigned i, const char *text, unsigned on, unsigned tick)
