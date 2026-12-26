@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only WITH GPL-3.0-linking-exception
-"""PETER ARR-1: a tiny arrangement model for Drum Peter.
+"""PETER ARR-1: a tiny arrangement model for Heavy Hands.
 
 It learns, from synthetic techno/house arrangements, which section comes next
 and how long it lasts. Inputs: the current section, its length, bars since the

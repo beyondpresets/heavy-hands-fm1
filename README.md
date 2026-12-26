@@ -1,13 +1,13 @@
 <div align="center">
 
-# Drum Peter
+# Heavy Hands
 
 **A drum machine firmware for the M-VAVE FM-1: 808, 909, 606 and 707 kits, eight built-in songs, TR-style step keys and button lights that blink with a purpose.**
 
 [![build](https://github.com/orion-musica/DRUM-PETER/actions/workflows/build.yml/badge.svg)](https://github.com/orion-musica/DRUM-PETER/actions/workflows/build.yml)
-![license](https://img.shields.io/badge/license-GPL--3.0%20%2B%20SDK%20exception-43523d)
-![device](https://img.shields.io/badge/device-M--VAVE%20FM--1-43523d)
-![status](https://img.shields.io/badge/status-beta%200.2-c7a800)
+![license](https://img.shields.io/badge/license-GPL--3.0%20%2B%20SDK%20exception-2f2d28)
+![device](https://img.shields.io/badge/device-M--VAVE%20FM--1-2f2d28)
+![status](https://img.shields.io/badge/status-beta%200.3-fc7a57)
 
 [**Website & web installer**](https://orion-musica.github.io/DRUM-PETER/) ·
 [Manual](https://orion-musica.github.io/DRUM-PETER/manual/) ·
@@ -16,16 +16,16 @@
 [Build](#building-from-source) ·
 [License](#license)
 
-<img src="docs/assets/drum-playing.png" width="360" alt="Drum Peter DRUM page: track 1, the 808 kit, playing song 1 at 132 BPM, eleven drum rows and sixteen steps">
+<img src="docs/assets/drum-playing.png" width="360" alt="Heavy Hands DRUM page: Kick on the 808 kit, playing, eleven drum rows and sixteen steps">
 
 </div>
 
 ---
 
 > [!WARNING]
-> **Drum Peter is a beta, tested on hardware.** Every build is tested on an original M-VAVE FM-1
-> (FCC ID: 2ARCP-FM1), and testing on the device goes on with every release. Each build also passes
-> host tests that run its real screen code. Back up your projects, voices and samples before installing.
+> **Heavy Hands 0.3 is a beta with a new name (formerly Drum Peter) and new screens.** Version 0.2 was tested on an
+> original M-VAVE FM-1 (FCC ID: 2ARCP-FM1); 0.3 keeps its engine, kits and songs and draws every screen anew. Each build
+> passes host tests that run its real screen code. Back up your projects, voices and samples before installing.
 > The web installer can always put the original V15 firmware back.
 
 ## Contents
@@ -44,15 +44,16 @@
 
 ## What it is
 
-One drum machine, one job: special tasks for my brother. Drum Peter is a fork of
+One drum machine, one job: special tasks for my brother. Heavy Hands is a fork of
 [3310](https://github.com/orion-musica/3310_FM-1), itself built on M-VAVE's official
-[FM1 Open V14](https://github.com/m-vave/fm1_open). It keeps the two-tone phone-style screen of 3310
-and turns the instrument into a drum machine only: four kits on four tracks, one row per drum,
+[FM1 Open V14](https://github.com/m-vave/fm1_open). It uses the **Fala 240** screen style of
+Beyond Presets (large letters, five strong colours) and turns the instrument into a drum machine only: four kits on four tracks, one row per drum,
 sixteen steps, the white keys as step buttons and the black keys as drum pads.
 
 The sequencer and the sound engines are M-VAVE's FM1 Open library, so timing stays sample accurate.
-Drum Peter changes the app layer only: the DRUM page, the LED logic, the start screen, the kits, the songs and the
-project menu. The DX7, 303, PSG and pluck editors of FM1 Open are compiled out to make room.
+Heavy Hands changes the app layer only: the DRUM page, the LED logic, the start screen, the kits, the songs and the
+project menu. The DX7, 303, PSG and pluck editors of FM1 Open are compiled out to make room, and so is the
+factory bank of 128 DX7 voices that they used.
 
 ## Features
 
@@ -62,7 +63,7 @@ project menu. The DX7, 303, PSG and pluck editors of FM1 Open are compiled out t
 | **Eight songs** | Hypno, hard techno, electro, house, minimal, breaks, dub and boom bap; song 1 loads on first start. |
 | **Project menu** | SAVE opens save / load saved / load template / new; saves can be deleted; new and delete ask YES or NO. |
 | **TR step keys** | 16 white keys = 16 steps of the selected drum; black keys pick and play drums. |
-| **Velocity and chance** | Per step, on K2 and K3. Accent from velocity 120. |
+| **Velocity and probability** | Per step, on K2 and K3. Accent from velocity 120. |
 | **Up to 64 steps** | 16 / 32 / 48 / 64 steps per track, paged with OCT − / +. |
 | **Roll** | The FM1 Open drum repeat on ARP. |
 | **Blink codes** | Every panel light has a rhythm that tells you the machine's state. |
@@ -87,7 +88,7 @@ as `drum-peter.fwsc`, with its SHA-256. To go back, open the installer and choos
 3. Turn **SELECT** for the four kits: 808, 909, 606, 707.
 4. Press a **black key** to pick a drum (first black key = kick, then snare, toms, rim, clap, cowbell,
    cymbal, open hat, closed hat), and **white keys** to set and clear its steps.
-5. Turn **K2** for the velocity of the step you touched last, **K3** for its chance, **K4** to tune the drum.
+5. Turn **K2** for the velocity of the step you touched last, **K3** for its probability, **K4** to tune the drum.
 6. Press **SAVE** for the project menu: 1 save, 2 load saved, 3 load template (the 8 songs), 4 new project.
 
 The [manual](https://orion-musica.github.io/DRUM-PETER/manual/) explains every control and page.
@@ -103,7 +104,7 @@ On the DRUM page:
 | `PRESETS` | Kit / program of the track |
 | `K1` | Drum |
 | `K2` | Velocity of the edited step |
-| `K3` | Chance of the edited step (12–100 %) |
+| `K3` | Probability of the edited step (12–100 %) |
 | `K4` | Drum tune |
 | White keys | Steps 1–16 of the page |
 | Black keys | Pick and play a drum |
@@ -139,13 +140,13 @@ The FM-1's lights are on or off, so every state has a rhythm instead of a bright
 ## Limits
 
 - **Engine.** The sequencer and sound engine are the closed FM1 Open V14 library: four drum tracks (5–8 are
-  off), loops of 16, 32, 48 or 64 steps, velocity and chance per step (velocity is shared by all drums on a step).
+  off), loops of 16, 32, 48 or 64 steps, velocity and probability per step (velocity is shared by all drums on a step).
 - **Kits.** There is one drum engine, the DRUM 808. The 909, 606 and 707 kits are settings of it.
 - **Slots.** 16 project slots, as in FM1 Open: the Flash user area is full (projects, sample bank, voice
   library), so more slots would cost sample memory. Export projects to the computer to keep more.
 - **Lights.** No dimming on the panel, hence the blink codes.
-- **Flash.** The application has to fit in 453,921 bytes. 0.2 BETA uses 443,784, so about 10 KB is free for new features.
-- **Ideas not in 0.2** (from the design): ghost notes, hypno drift, dark-club VU on the keys, stutter.
+- **Flash.** The application has to fit in 453,921 bytes. 0.3 beta uses 440,872, so about 13 KB is free for new features.
+- **Ideas not in 0.3** (from the design): ghost notes, hypno drift, dark-club VU on the keys, stutter.
   They need more flash space than is left.
 
 ## Building from source
@@ -190,21 +191,22 @@ Test scripts are plain text; see the commands at the top of [`tools/host/harness
 
 | Path | Contents |
 |---|---|
-| `app/drum.inc` | **Drum Peter:** DRUM page, keyboard, kits, songs, project menu |
-| `app/screen.c` | Screen and panel code (Drum Peter LED blink codes, start screen, hooks) |
+| `app/drum.inc` | **Heavy Hands:** DRUM page, keyboard, kits, songs, project menu |
+| `app/screen.c` | Screen and panel code (Heavy Hands LED blink codes, start screen, hooks) |
 | `app/`, `web/`, `third_party/` | FM1 Open application and browser engine sources |
 | `sdk/` | FM1 Open SDK: binary engine, build and packaging scripts |
-| `tools/host/` | **Drum Peter:** native host test harness and scripts |
+| `app/fala/`, `tools/fala/` | The Fala 240 drawing code, its letters and icons (`make.sh` rebuilds them) |
+| `tools/host/` | **Heavy Hands:** native host test harness and scripts |
 | `tools/Make-Site.ps1`, `tools/ci/` | Site build and cloud toolchain setup |
 | `docs/` | Website: landing page, installer page, manual |
 
 ## Credits
 
-- **Drum Peter** by BULØKE (orion-musica). Code written together with Claude.
+- **Heavy Hands** by Orion-Musica, part of Beyond Presets. Code written together with Claude.
 - Built on **[FM1 Open](https://github.com/m-vave/fm1_open)** by M-VAVE, via **3310**.
 - Third-party components and their licenses: [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
-Not affiliated with M-VAVE. No phone maker's logo or name is used.
+Not affiliated with M-VAVE.
 
 ## License
 

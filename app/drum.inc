@@ -208,7 +208,7 @@ static int dp_song_load(unsigned song)
     return 0;
 }
 /* A fresh start has an empty project (no notes on any track). The first time
- * Drum Peter sees one it loads song 1. A project with notes in it is never touched. */
+ * Heavy Hands sees one it loads song 1. A project with notes in it is never touched. */
 static void dp_setup_once(void)
 {
     if (dp_setup_checked || boot_active) return;

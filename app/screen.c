@@ -64,11 +64,11 @@ static __attribute__((noinline)) void paint_fill(unsigned x, unsigned y, unsigne
 enum { OVERVIEW, STEPS, FM_EDIT, FM_ENV, FM_LFO, TONE_EDIT, MIX, BLE, PROJECT, NAME, EFFECTS, SOURCE, ACTIONS, STEP_EDIT, RHYTHM, FM_QUICK, PRESET_BROWSER, ARP_EDIT, STARTUP, DRUM, FILES, AI };
 enum { OCT_DOWN, OCT_UP, FX, SCL, ENV, LFO, EDIT, GLO, HOME, SAVE, ARP, SEQ, PLAY, REC };
 #define BUTTON(b) (1U << (b))
-/* Drum Peter DRUM page (drum.inc). */
+/* Heavy Hands DRUM page (drum.inc). */
 struct groove_view;
 static unsigned ai_on;
 static void ai_draw(void);
-#define DP_DX7(t) 0 /* Drum Peter has no synth editors: DX7, 303, PSG and pluck pages are compiled out. */
+#define DP_DX7(t) 0 /* Heavy Hands has no synth editors: DX7, 303, PSG and pluck pages are compiled out. */
 static void dp_init(void);
 static void dp_draw(const struct groove_view v[8]);
 static unsigned dp_phase(const struct groove_view *v);
@@ -169,7 +169,7 @@ static void project_refresh(void)
     } else project_stored_result = groove_project_info(project_slot, project_stored);
     project_drawn_revision = groove_project_revision();
 }
-/* Drum Peter: the browser lists eight names at a time; read them once per refresh. */
+/* Heavy Hands: the browser lists eight names at a time; read them once per refresh. */
 static char preset_names[16][13];
 static void preset_refresh(void)
 {
@@ -199,7 +199,7 @@ struct draw_cache {
     uint32_t header_cache, title_cache, middle_cache, hint_cache, hold_cache, seq_cache;
     uint32_t foot_cache[4], row_cache[8], middle_shape, cell_cache[8][16], tile_cache[16];
     unsigned meter_cache[8];
-    uint32_t hlv[16]; /* Drum Peter DRUM page, see drum.inc */
+    uint32_t hlv[16]; /* Heavy Hands DRUM page, see drum.inc */
     uint8_t dp_state[12]; /* DRUM rows: playhead step and hit flash; [11] beat square */
 };
 static struct draw_cache saved_cache, band_cache, *cache = &saved_cache;
@@ -515,7 +515,7 @@ static __attribute__((noinline)) void preset_draw(void)
     }
     fa_scroll(first, count);
 }
-/* Drum Peter blink codes. Every panel LED is on/off only, so each state has its
+/* Heavy Hands blink codes. Every panel LED is on/off only, so each state has its
  * own rhythm instead of a brightness:
  *   step on              steady
  *   playhead             runs over the steps: an empty step lights for the
@@ -608,7 +608,7 @@ static void leds(const struct groove_view *v, unsigned visible)
     button_led_cache = (uint16_t)bits;
 }
 #ifndef FM1_HOST_TEST
-/* Drum Peter has no Bluetooth page, but the SDK build check requires the runtime
+/* Heavy Hands has no Bluetooth page, but the SDK build check requires the runtime
  * entry points to stay linked: keep them referenced. */
 static void (*const ble_keep[])(void) = {
     (void (*)(void))fm1_ble_set_role, (void (*)(void))fm1_ble_scan, (void (*)(void))fm1_ble_connect,
@@ -629,7 +629,7 @@ static __attribute__((noinline, cold, minsize)) void boot_draw(void)
 }
 static void draw_page_body(const struct fm1_ble_status *ble)
 {
-    (void)ble; /* Drum Peter has no Bluetooth page */
+    (void)ble; /* Heavy Hands has no Bluetooth page */
     unsigned visible = boot_active ? STARTUP : ai_on ? AI : glo_down && glo_used ? MIX : page;
     if (visible != cache->shown_page) {
         cache->shown_page = visible;
@@ -1023,7 +1023,7 @@ void groove_screen_init(void)
 #ifndef FM1_HOST_TEST
     ble_keep_ref = ble_keep;
 #endif
-    page = music_page = DRUM; /* Drum Peter opens on the DRUM page. */
+    page = music_page = DRUM; /* Heavy Hands opens on the DRUM page. */
     subpage_return = project_return = DRUM; rec_before_press = OVERVIEW;
     rec_down = rec_used = 0;
     selected_note = 60;
@@ -1085,7 +1085,7 @@ void groove_screen_init(void)
 static void select_track(int delta)
 {
     unsigned before = track;
-    track = (unsigned)clamp((int)track + delta, 0, 3); /* Drum Peter: four drum tracks */
+    track = (unsigned)clamp((int)track + delta, 0, 3); /* Heavy Hands: four drum tracks */
     if (page == FM_QUICK && !DP_DX7(track)) page = TONE_EDIT;
     if (page == TONE_EDIT && !advanced_edit && DP_DX7(track)) page = FM_QUICK;
     if ((!DP_DX7(track) && page == FM_EDIT) ||
@@ -1179,7 +1179,7 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
      * its editor is open. Leave editors that cannot apply to the new source. */
     if (page == NAME && !DP_DX7(track))
         page = DRUM;
-    /* Drum Peter: EDIT on a saved project in the load list asks to delete it. */
+    /* Heavy Hands: EDIT on a saved project in the load list asks to delete it. */
     if (dp_browser_gesture(controls, pressed, key_down & ~blocked_keys)) goto controls_done;
     if (ai_controls(controls, &pressed, now)) goto controls_done;
     if ((controls->buttons & (BUTTON(HOME) | BUTTON(SAVE))) == (BUTTON(HOME) | BUTTON(SAVE)) &&
@@ -1244,9 +1244,9 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
             else if (0 && ble_forget == 1) ble_forget = 0;
             else if (page == DRUM) {
                 preset_lock = 0; preset_refresh(); project_result = 0; page = PRESET_BROWSER;
-            } else page = DRUM; /* Drum Peter: DRUM replaces the old overview */
+            } else page = DRUM; /* Heavy Hands: DRUM replaces the old overview */
         } else if (pressed & BUTTON(SEQ)) {
-            /* SEQ alternates DRUM (Drum Peter) and the step editor. */
+            /* SEQ alternates DRUM (Heavy Hands) and the step editor. */
             if (page == DRUM) { page = STEPS; seq_page = 0; step_follow = 1; cache->shown_page = ~0U; }
             else page = DRUM;
         } else if (pressed & BUTTON(FX)) {
@@ -1304,7 +1304,7 @@ static int apply_controls(const struct fm1_controls *controls, uint32_t now,
         dp_menu_controls(controls, pressed, key_down & ~blocked_keys, now);
         goto controls_done;
     }
-    /* Drum Peter: SAVE opens the project menu (save, load, new). */
+    /* Heavy Hands: SAVE opens the project menu (save, load, new). */
     if ((pressed & BUTTON(SAVE)) && page != PROJECT && page != ACTIONS) {
         glo_down = 0; dp_menu_open();
         goto controls_done;
@@ -1794,7 +1794,7 @@ controls_done:
         memset(key_note, 0xff, sizeof key_note); project_keys = 0;
     }
     uint32_t keys = controls->keys & ~blocked_keys;
-    /* Drum Peter: white keys are steps on the DRUM page; black keys pick drums. */
+    /* Heavy Hands: white keys are steps on the DRUM page; black keys pick drums. */
     if (page == DRUM && !writing && !glo_down && !mode)
         keys = dp_keys(keys, key_down, controls->keys);
     /* EDIT's labelled black keys select OP1..6 / Pitch / Global / Mono / Poly;
@@ -1974,7 +1974,7 @@ unsigned groove_screen_preset_position(void)
 /* Web shortcuts enter the same editor and use the same parameter handlers. */
 int groove_screen_open(unsigned target)
 {
-    if (target == OVERVIEW) target = DRUM; /* Drum Peter: the start page is DRUM. */
+    if (target == OVERVIEW) target = DRUM; /* Heavy Hands: the start page is DRUM. */
     else if (target > ARP_EDIT || target == PROJECT) return -1;
     boot_active = 0;
     unsigned quick = target == FM_QUICK;

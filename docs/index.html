@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Drum Peter: 808, 909, 606 and 707 drum machine firmware for the M-VAVE FM-1</title>
-<meta name="description" content="Drum Peter turns the M-VAVE FM-1 into a drum machine with 808, 909, 606 and 707 kits, eight built-in songs, TR-style step keys and button lights that blink with a purpose. Free and open source.">
+<title>Heavy Hands: 808, 909, 606 and 707 drum machine firmware for the M-VAVE FM-1</title>
+<meta name="description" content="Heavy Hands turns the M-VAVE FM-1 into a drum machine with 808, 909, 606 and 707 kits, eight built-in songs, TR-style step keys and button lights that blink with a purpose. Free and open source.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Asimovian&family=Hanken+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#c7f0d8;--panel:#b5e2c4;--line:#8fb49a;--ink:#43523d;--text:#2b3627;--dim:#4d5e48;--dark:#141a13;--glow:#d9ffe4;--off:#2a3627;--pixel:'Silkscreen',monospace;--mono:'IBM Plex Mono',ui-monospace,monospace}
+:root{--bg:#c7f0d8;--panel:#b5e2c4;--line:#8fb49a;--ink:#43523d;--text:#2b3627;--dim:#4d5e48;--dark:#141a13;--glow:#d9ffe4;--off:#2a3627;--pixel:var(--name);--mono:'IBM Plex Mono',ui-monospace,monospace}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--mono);font-size:16px;line-height:1.6}
@@ -37,7 +37,7 @@ h1 small{display:block;font-size:.42em;letter-spacing:3px;margin-top:10px}
 .device img{display:block;width:100%;height:auto;image-rendering:pixelated;border:6px solid #0b0f0a}
 .keys{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin-top:14px}
 .keys span{height:22px;background:var(--off);border:1px solid #0b0f0a}
-.keys span.on{background:var(--glow);box-shadow:0 0 10px rgba(159,255,176,.65)}
+.keys span.on{background:var(--glow);box-shadow:0 0 10px transparent}
 .note{font-size:13px;color:#9fc7ab;margin:10px 0 0;font-family:var(--mono)}
 h2{font-family:var(--pixel);font-size:28px;margin:0 0 14px;letter-spacing:1px}
 h3{font-family:var(--pixel);font-size:16px;margin:0 0 6px;letter-spacing:1px}
@@ -67,8 +67,8 @@ th{font-family:var(--pixel);font-weight:400;font-size:13px;letter-spacing:1px;bo
 @keyframes head{0%{background:var(--off)}6%{background:var(--glow)}}
 @media (prefers-reduced-motion:reduce){.led{animation:none!important}.led.a,.led.play,.led.rec,.led.save,.led.dbl,.led.roll,.led.head,.led.two{background:var(--glow)}}
 .steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:14px}
-.steps li{counter-increment:s;display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:start}
-.steps li::before{content:counter(s);font-family:var(--pixel);font-size:22px;border:3px solid var(--ink);text-align:center;line-height:44px;height:50px}
+.steps>li{counter-increment:s;display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:start}
+.steps>li::before{content:counter(s);font-family:var(--pixel);font-size:22px;border:3px solid var(--ink);text-align:center;line-height:44px;height:50px}
 .steps p{margin:4px 0 0}
 .warn{border:3px solid var(--ink);background:var(--panel);padding:14px 18px;font-size:15px;max-width:780px}
 footer{padding:32px 0 56px;font-size:14px;color:var(--dim)}
@@ -92,12 +92,48 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .panel .lcd{font-family:var(--pixel);font-size:14px;color:#c7f0d8;margin:14px 0 0;min-height:22px}
 @media (max-width:860px){.fns{grid-template-columns:repeat(4,minmax(0,1fr))}.blk button,.wht button{font-size:0}.blk,.wht{gap:3px}}
 @media (max-width:860px){.hero .wrap,.grid3,.grid2,.shots{grid-template-columns:minmax(0,1fr)}}
+/* ---- Fala: the Beyond Presets look, same colours and letters as the app's screen ---- */
+:root{--bg:#fffcf0;--panel:#fcd757;--line:#d9d5c6;--ink:#2f2d28;--text:#2f2d28;--dim:#5e5b52;--dark:#2f2d28;--glow:#eefc57;--off:#5e5b52;--lime:#eefc57;--coral:#fc7a57;--pixel:'Hanken Grotesk',system-ui,sans-serif;--px:var(--pixel);--mono:'Hanken Grotesk',system-ui,sans-serif;--name:'Asimovian','Hanken Grotesk',system-ui,sans-serif}
+body{font-size:17px;font-weight:500}
+h1,h2,.brand,.bar .name,nav .brand,.hero h1{font-family:var(--name);font-weight:400;letter-spacing:0}
+h1{line-height:1}h1 small{letter-spacing:0;font-size:1em;margin-top:0}
+h3,h4,.kicker,.px,th,.btn,kbd,figcaption b,.sym b,.mode b,.state{font-weight:700;letter-spacing:0}
+h3{font-size:18px}.kicker{font-size:15px}
+th{font-size:15px}td:first-child{font-size:15px}figcaption b{font-size:15px;display:block}
+nav,.bar,.bar nav{border-color:var(--ink)}
+header.hero,section.hero{background:var(--panel);border-bottom:0}
+a{text-underline-offset:3px}
+.btn{border-radius:14px;border-width:2px;font-size:16px;background:var(--bg)}
+.btn.primary{background:var(--ink);color:var(--glow);border-color:var(--ink)}.btn.primary:hover{background:#000;color:var(--glow)}
+.btn:hover{background:var(--glow)}
+.card,.mode,.sym,.recipe,.gal figure,.console,.warn,.lcd,.tablewrap,.note.box{border-radius:18px;border-width:2px}
+.card{background:#fff}.mode,.gal figure{background:#fff}.sym:nth-child(3n+1){background:var(--glow)}.sym:nth-child(3n+2){background:var(--panel)}
+.mode b{border-radius:9px;color:var(--glow)}
+.console{background:#fff;overflow:hidden}.console .left{border-width:2px}
+.lcd{background:var(--glow);font-weight:700;border-width:2px}
+.warn{background:var(--panel);border-style:solid;border-color:var(--ink)}
+.steps>li::before{border-radius:12px;border-width:2px;background:var(--ink);color:var(--glow);border-color:var(--ink);font-weight:700}
+.lcd .bars{display:none}.steps li{border-radius:18px;border-width:2px}.order li{border-radius:10px;border-width:2px}
+.checks .mark{border-radius:8px;font-weight:700}.checks .ok .mark{background:var(--ink);color:var(--glow)}
+kbd{border-radius:8px;border-width:2px;background:#fff;padding:2px 8px;font-size:14px}
+code{border-radius:6px;background:#f3eedb}
+figure img,.gal img,.shot img,.device img,.hero-boot img,.toc img{image-rendering:auto;border-radius:6%;border:0}
+.device{border-radius:28px;border:0}.keys span,.net span,.led{border-radius:4px;border-color:var(--ink)}
+.keys span.on,.net span.on{box-shadow:none}
+.panel{border-radius:22px;border:0;color:var(--bg)}
+.panel .bar button,.panel .tog{border-radius:10px;color:var(--bg);border-color:var(--bg);font-weight:700}
+.panel .bar button[aria-pressed="true"]{background:var(--glow);color:var(--ink);border-color:var(--glow)}
+.fn button,.blk button,.wht button{color:var(--bg);border-color:var(--ink);font-weight:700}
+.fn span,.device .note{color:var(--line)}.note{color:var(--dim)}.lcd{color:var(--ink)!important}.panel .lcd{padding:8px 16px}.toc a,.box{border-radius:12px;border-width:2px}
+.faq details{border-bottom:2px solid var(--line)}
+table{font-size:16px}th,td{border-bottom:1px solid var(--line)}th{border-bottom:2px solid var(--ink)}
+@media (max-width:480px){h1{font-size:46px}}
 </style>
 </head>
 <body>
 <nav aria-label="Main">
   <div class="wrap">
-    <a class="brand" href="./">DRUM PETER</a>
+    <a class="brand" href="./">Heavy Hands</a>
     <div class="links">
       <a href="#features">Features</a><a href="#screens">Screens</a><a href="#lights">Blink codes</a><a href="#install">Install</a><a href="manual/">Manual</a><a id="gh" href="https://github.com/orion-musica/DRUM-PETER">GitHub</a>
     </div>
@@ -107,17 +143,17 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <header class="hero">
   <div class="wrap">
     <div>
-      <p class="kicker">FIRMWARE · M-VAVE FM-1 · BETA 0.2</p>
-      <h1>DRUM<small>PETER</small></h1>
-      <p class="lead">One drum machine, one job: special tasks for my brother. Drum Peter turns the FM-1 into a drum machine with 808, 909, 606 and 707 kits, eight songs ready to play, TR-style step keys, a two-tone phone-style screen and button lights that blink with a purpose.</p>
+      <p class="kicker">FIRMWARE · M-VAVE FM-1 · BETA 0.3 · FORMERLY DRUM PETER</p>
+      <h1>Heavy<small>Hands</small></h1>
+      <p class="lead">One drum machine, one job: special tasks for my brother. Heavy Hands turns the FM-1 into a drum machine with 808, 909, 606 and 707 kits, eight songs ready to play, TR-style step keys, a bright screen you can read from across the room and button lights that blink with a purpose.</p>
       <div class="actions">
         <a class="btn primary" href="install/">INSTALL ›</a>
         <a class="btn" href="manual/">MANUAL</a>
-        <a class="btn" href="downloads/drum-peter.fwsc" download>DRUM-PETER.FWSC</a>
+        <a class="btn" href="downloads/drum-peter.fwsc" download>FIRMWARE FILE</a>
       </div>
     </div>
-    <div class="device" aria-label="The Drum Peter DRUM page with the step keys under it">
-      <img src="assets/drum-playing.png" width="480" height="480" alt="Drum Peter DRUM page: track 1, the 808 kit, playing song 1 at 132 BPM, eleven drum rows from BD to CH, the playhead running over the steps">
+    <div class="device" aria-label="The Heavy Hands DRUM page with the step keys under it">
+      <img src="assets/drum-playing.png" width="480" height="480" alt="Heavy Hands DRUM page: Kick selected on the 808 kit, its hits filled with velocity, ten thin rows for the other drums and a light playhead column">
       <div class="keys" id="keys" aria-hidden="true"></div>
       <p class="note">Real screen, rendered by the firmware's own code in the host test. The row under it is the 16 step keys.</p>
     </div>
@@ -135,7 +171,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       <div class="card"><h3>Project menu</h3><p><b>SAVE</b> asks what you want: save, load a saved project, load a template song, or start a new empty project. Deleting a save and clearing a project both ask YES / NO first.</p></div>
       <div class="card"><h3>TR step keys</h3><p>The 16 white keys are the steps of the selected drum. Black keys pick a drum and play it.</p></div>
       <div class="card"><h3>Blink codes</h3><p>Every light has a rhythm: playhead, beat, record, unsaved, muted, roll. You can read the machine without looking at the screen.</p></div>
-      <div class="card"><h3>Velocity and chance</h3><p>K2 sets the step's velocity (accent at 120 and up), K3 gives it a chance to play from 12% to 100%.</p></div>
+      <div class="card"><h3>Velocity and probability</h3><p>K2 sets the step's velocity (accent at 120 and up), K3 sets how often it plays, from 12% to 100%.</p></div>
       <div class="card"><h3>Up to 64 steps</h3><p>Each track loops over 16, 32, 48 or 64 steps. OCT − and + page through them.</p></div>
       <div class="card"><h3>Roll</h3><p>ARP on a drum track is a drum repeat: hold a drum key and it rolls. Rate, swing and hold on the ARP page.</p></div>
       <div class="card"><h3>Mixer</h3><p>Mute and solo on the keys, the four kit volumes on the knobs. A muted track keeps double flashing so you never forget it.</p></div>
@@ -146,18 +182,18 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <section id="screens">
   <div class="wrap">
     <h2>Screens</h2>
-    <p class="sub">240 × 240 pixels, two shades of green, no phone maker's logo. All pictures below come from the firmware's own drawing code.</p>
+    <p class="sub">The Beyond Presets look, made for the FM-1's 240 × 240 screen: big letters, five strong colours, one thing in focus. Coral is a value, lime is what is selected or playing now. All pictures below come from the firmware's own drawing code.</p>
     <div class="shots">
-      <figure><img src="assets/boot.png" width="480" height="480" loading="lazy" alt="Start screen: DRUM PETER, 808 909 606 707, signal and battery bars filling up"><figcaption><b>START</b> Signal and battery bars fill while the engine loads.</figcaption></figure>
-      <figure><img src="assets/drum.png" width="480" height="480" loading="lazy" alt="DRUM page, track 1 with the 808 kit: rim shots and a low tom in song 1"><figcaption><b>808</b> Eleven rows, sixteen steps. The selected drum is inverted.</figcaption></figure>
+      <figure><img src="assets/boot.png" width="480" height="480" loading="lazy" alt="Start screen: an octopus with jack plugs for hands, the name Heavy Hands, Beyond Presets, 0.3 beta"><figcaption><b>START</b> Eight arms for four drum tracks.</figcaption></figure>
+      <figure><img src="assets/drum.png" width="480" height="480" loading="lazy" alt="DRUM page, track 1 with the 808 kit: the kick row is tall, its hits filled by velocity, the other ten drums are thin rows"><figcaption><b>808</b> Eleven rows, sixteen steps. The selected drum is tall and its hits fill up with velocity.</figcaption></figure>
       <figure><img src="assets/kit-909.png" width="480" height="480" loading="lazy" alt="DRUM page, track 2 with the 909 kit: kick on every beat and open hats off the beat"><figcaption><b>909</b> Four on the floor with open hats off the beat.</figcaption></figure>
       <figure><img src="assets/kit-606.png" width="480" height="480" loading="lazy" alt="DRUM page, track 3 with the 606 kit: closed hats on every sixteenth"><figcaption><b>606</b> Sixteenth hats with accents.</figcaption></figure>
       <figure><img src="assets/kit-707.png" width="480" height="480" loading="lazy" alt="DRUM page, track 4 with the 707 kit: claps on 2 and 4"><figcaption><b>707</b> Claps on 2 and 4.</figcaption></figure>
-      <figure><img src="assets/menu.png" width="480" height="480" loading="lazy" alt="Project menu: 1 save project, 2 load saved, 3 load template, 4 new project"><figcaption><b>SAVE MENU</b> Save, load saved, load template or start new.</figcaption></figure>
-      <figure><img src="assets/confirm.png" width="480" height="480" loading="lazy" alt="Clear the current project? Saved slots stay. YES and NO"><figcaption><b>NEW PROJECT</b> Asks YES or NO first. Saved slots are not touched.</figcaption></figure>
+      <figure><img src="assets/menu.png" width="480" height="480" loading="lazy" alt="Project menu: 1 Save, 2 Load saved, 3 Templates, 4 New project"><figcaption><b>SAVE MENU</b> Save, load saved, load template or start new.</figcaption></figure>
+      <figure><img src="assets/confirm.png" width="480" height="480" loading="lazy" alt="New project? Saved slots stay. 1 Clear it, 2 Keep it"><figcaption><b>NEW PROJECT</b> Asks YES or NO first. Saved slots are not touched.</figcaption></figure>
       <figure><img src="assets/songs.png" width="480" height="480" loading="lazy" alt="Load template list: the eight built-in songs from HYPNO 132 to BOOM BAP 90"><figcaption><b>LOAD TEMPLATE</b> The 8 songs, by name.</figcaption></figure>
-      <figure><img src="assets/delete.png" width="480" height="480" loading="lazy" alt="Delete a saved project: 01 ELECTRO 126, delete it? This cannot be undone. YES and NO"><figcaption><b>DELETE</b> EDIT in the saved list deletes a save, after YES / NO.</figcaption></figure>
-      <figure><img src="assets/mixer.png" width="480" height="480" loading="lazy" alt="Mixer with mute and solo buttons for eight tracks"><figcaption><b>MIXER</b> Keys 1–8 mute, 9–16 solo.</figcaption></figure>
+      <figure><img src="assets/delete.png" width="480" height="480" loading="lazy" alt="Delete? Electro 126. You can't undo this. 1 Delete, 2 Keep it"><figcaption><b>DELETE</b> EDIT in the saved list deletes a save, after YES / NO.</figcaption></figure>
+      <figure><img src="assets/mixer.png" width="480" height="480" loading="lazy" alt="Mixer: four tall columns filled to the volume of the 808, 909, 606 and 707 kits"><figcaption><b>MIXER</b> Keys 1–8 mute, 9–16 solo.</figcaption></figure>
     </div>
   </div>
 </section>
@@ -166,7 +202,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   <div class="wrap">
     <h2>Blink codes</h2>
     <p class="sub">The FM-1's button lights are on or off, there is no dimming. So every state gets its own rhythm instead of a brightness. Try it on the panel below: press the buttons and keys, switch pages, start and stop.</p>
-    <div class="panel" id="lightmap" aria-label="Light map: the FM-1 panel with the Drum Peter blink codes">
+    <div class="panel" id="lightmap" aria-label="Light map: the FM-1 panel with the Heavy Hands blink codes">
       <div class="bar">
         <span>LIGHT MAP</span><span class="sp"></span><span>PAGE</span>
         <button type="button" data-mode="DRUM" aria-pressed="true">DRUM</button>
@@ -205,7 +241,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       <li><div><h3>Back up</h3><p>Export the projects, voices and samples you want to keep.</p></div></li>
       <li><div><h3>Connect</h3><p>Switch the FM-1 on and plug it straight into the computer with a USB data cable.</p></div></li>
       <li><div><h3>Install</h3><p>Open the <a href="install/">installer page</a>, press START and follow it. Coming from stock V15, enable force flash once.</p></div></li>
-      <li><div><h3>Play</h3><p>The FM-1 restarts into Drum Peter. Press <kbd>PLAY</kbd>: on an empty project song 1 is already loaded.</p></div></li>
+      <li><div><h3>Play</h3><p>The FM-1 restarts into Heavy Hands. Press <kbd>PLAY</kbd>: on an empty project song 1 is already loaded.</p></div></li>
     </ol>
     <p style="margin-top:24px"><a class="btn primary" href="install/">OPEN THE INSTALLER ›</a></p>
   </div>
@@ -214,7 +250,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <section id="limits">
   <div class="wrap">
     <h2>Good to know</h2>
-    <div class="warn"><strong>BETA 0.2 · tested on hardware.</strong> Every Drum Peter build is tested on an original M-VAVE FM-1 (FCC ID: 2ARCP-FM1), and testing on the device goes on with every release. Each build also passes host tests that run the real screen code. It is still a beta: back up before you install.</div>
+    <div class="warn"><strong>BETA 0.3 · new screens.</strong> The version before it (0.2, then called Drum Peter) was tested on an original M-VAVE FM-1 (FCC ID: 2ARCP-FM1). 0.3 keeps the same engine, kits and songs and draws every screen anew. It passes host tests that run the real screen code. It is a beta: back up before you install.</div>
     <div class="grid2" style="margin-top:18px">
       <div class="card"><h3>Engine limits</h3><p>The sequencer and the sound engine are M-VAVE's FM1 Open V14 library. Four drum tracks, each looping over 16, 32, 48 or 64 steps; tracks 5–8 are off.</p></div>
       <div class="card"><h3>909, 606 and 707</h3><p>There is one drum engine, the DRUM 808. The 909, 606 and 707 kits are settings of it, saved with your project like any sound.</p></div>
@@ -227,8 +263,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
 <footer>
   <div class="wrap">
-    <span>Drum Peter by BULØKE · code written together with Claude · built on FM1 Open</span>
-    <span>GPL-3.0 with the FM1 SDK linking exception · not affiliated with M-VAVE · no phone maker's logo or name is used</span>
+    <span>Heavy Hands by Orion-Musica, part of Beyond Presets · code written together with Claude · built on FM1 Open</span>
+    <span>GPL-3.0 with the FM1 SDK linking exception · not affiliated with M-VAVE</span>
   </div>
 </footer>
 
@@ -252,7 +288,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   if (/\.github\.io$/.test(host) && parts.length) document.getElementById('gh').href = 'https://github.com/' + host.split('.')[0] + '/' + parts[0];
 })();
 
-/* Light map: the Drum Peter LED logic, on/off only, played at 120 BPM. */
+/* Light map: the Heavy Hands LED logic, on/off only, played at 120 BPM. */
 (function () {
   var root = document.getElementById('lightmap'); if (!root) return;
   var kit = ['BD','SD','LT','MT','HT','RIM','CLAP','COW','CYM','OH','CH'];

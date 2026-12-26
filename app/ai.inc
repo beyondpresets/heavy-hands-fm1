@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only WITH GPL-3.0-linking-exception
- * Drum Peter - PETER ARR-1, a tiny arranger.
+ * Heavy Hands - PETER ARR-1, a tiny arranger.
  *
  * Hold OCT - and OCT + together for about a second to switch it on or off.
  * While it runs the screen is black and names the model. A 659-parameter int8
