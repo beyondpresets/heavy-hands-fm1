@@ -283,44 +283,47 @@ static void ai_poll(void)
         }
     }
 }
-static void ai_center(unsigned y, const char *s, unsigned scale, uint16_t color)
-{
-    unsigned w = (unsigned)strlen(s) * 6U * scale;
-    text(w < 240U ? (240U - w) / 2U : 0U, y, s, scale, color, 0x0000);
-}
 static void ai_draw(void)
 {
-    const uint16_t white = 0xffff, grey = 0x8410;
+    if (paint_rendering) paint_fill(0, 0, 240, 240, FA_INK);
     if (cache->hlv[0] != 1U) {
         cache->hlv[0] = 1U;
-        paint_fill(0, 0, 240, 240, 0x0000);
-        ai_center(40, "ARR-1", 4, white);
-        ai_center(80, "PETER ARRANGER", 2, white);
-        ai_center(104, "TINY INT8 NEURAL NET / 2026", 1, white);
-        char line[40] = "", digits[12];
-        decimal(digits, AI_PARAMS, 1); strcat(line, digits); strcat(line, " PARAMETERS / ");
-        decimal(digits, AI_BYTES, 1); strcat(line, digits); strcat(line, " BYTES");
-        ai_center(116, line, 1, white);
-        ai_center(136, "IS IN CONTROL", 1, white);
-        ai_center(226, "HOLD OCT- + OCT+ TO HAND BACK", 1, grey);
+        paint_fill(0, 0, 240, 240, FA_INK);
+        fa_text(&fa_name, 48, 120, 54, "ARR-1", FA_CREAM, 1);
+        fa_text(&fa_label, 20, 120, 82, "Tiny neural net", FA_CREAM, 1);
+        char line[24], digits[12];
+        decimal(line, AI_PARAMS, 1); strcat(line, " numbers, ");
+        decimal(digits, AI_BYTES, 1); strcat(line, digits); strcat(line, " bytes");
+        fa_text(&fa_label, 18, 120, 106, line, FA_GREY, 1);
     }
-    if (!ai_playing || !ai_plan_n) {
-        if (cache->hlv[1] == 3U) return;
-        cache->hlv[1] = 3U;
-        paint_fill(0, 164, 240, 52, 0x0000);
-        ai_center(180, "PRESS PLAY", 2, white);
-        return;
+    unsigned ready = ai_playing && ai_plan_n, i = 0, b = 0, next = AI_SECTIONS;
+    uint32_t sig = 3U;
+    if (ready) {
+        i = ai_find(ai_abs / 16U); b = ai_abs / 16U - ai_plan[i].start;
+        next = i + 1U < ai_plan_n ? ai_plan[i + 1U].section : AI_SECTIONS;
+        sig = 4U | (ai_plan[i].section << 2) | (b << 6) | ((uint32_t)ai_plan[i].bars << 12) | (next << 20);
     }
-    unsigned i = ai_find(ai_abs / 16U), b = ai_abs / 16U - ai_plan[i].start;
-    unsigned next = i + 1U < ai_plan_n ? ai_plan[i + 1U].section : AI_SECTIONS;
-    uint32_t sig = 4U | (ai_plan[i].section << 2) | (b << 6) | ((uint32_t)ai_plan[i].bars << 12) | (next << 20);
     if (cache->hlv[1] == sig) return;
     cache->hlv[1] = sig;
-    paint_fill(0, 164, 240, 52, 0x0000);
-    ai_center(168, ai_names[ai_plan[i].section], 3, white);
-    char line[40] = "BAR ", digits[12];
-    decimal(digits, (int)b + 1, 1); strcat(line, digits); strcat(line, "/");
-    decimal(digits, ai_plan[i].bars, 1); strcat(line, digits);
-    if (next < AI_SECTIONS) { strcat(line, "  NEXT "); strcat(line, ai_names[next]); }
-    ai_center(200, line, 1, white);
+    static const fa_look look = {FA_LIME, FA_ORANGE, FA_CREAM, 18, 6, 5, 6};
+    paint_fill(0, 122, 240, 118, FA_INK);
+    if (!ready) {
+        fa_box(4, 124, 232, 112, 18, FA_LIME);
+        fa_text(&fa_name, 34, 120, 192, "Press PLAY", FA_INK, 1);
+        return;
+    }
+    /* The section; its liquid rises bar by bar. */
+    char line[24], name[16];
+    fa_rect cut = {10, 134, 220, 92};
+    fa_tank(4, 124, 232, 112, 230 - (int)((b + 1U) * 96U / (ai_plan[i].bars ? ai_plan[i].bars : 1U)), &look, &cut, 1);
+    fa_nice(name, ai_names[ai_plan[i].section], sizeof name);
+    fa_text(&fa_name, 40, 120, 170, name, FA_INK, 1);
+    strcpy(line, "Bar "); decimal(name, (int)b + 1, 1); strcat(line, name); strcat(line, "/");
+    decimal(name, ai_plan[i].bars, 1); strcat(line, name);
+    fa_text(&fa_label, 20, 120, 196, line, FA_INK, 1);
+    if (next < AI_SECTIONS) {
+        fa_nice(name, ai_names[next], sizeof name);
+        strcpy(line, "Next "); strcat(line, name);
+        fa_text(&fa_label, 20, 120, 220, line, FA_INK, 1);
+    }
 }

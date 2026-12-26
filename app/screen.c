@@ -4,15 +4,15 @@
 #include "version.h"
 #include "fm1_engine_control.h"
 #include <string.h>
+/* FALA 240 colours; pages without their own Fala layout use them too. */
 enum {
-    /* Drum Peter: two-tone monochrome LCD. Light green-grey ground, dark pixels. */
-    BACK = 0xc79b,   /* LCD ground  #c7f0d8 */
-    PANEL = 0xaeb7,  /* off cells   #aed4ba */
-    TEXT = 0x4287,   /* pixels      #43523d */
-    ACCENT = 0x4287,
-    DIM = 0x8531,    /* half tone   #87a68e */
-    GREEN = 0x4287,
-    AMBER = 0x4287
+    BACK = 0x3165,   /* ink    #2f2d28 */
+    PANEL = 0x5aca,  /* slate  #5e5b52 */
+    TEXT = 0xffdd,   /* cream  #fffcf0 */
+    ACCENT = 0xefcb, /* lime   #eefc57 */
+    DIM = 0xd6b8,    /* grey   #d9d5c6 */
+    GREEN = 0xefcb,
+    AMBER = 0xfeab   /* yellow #fcd757 */
 };
 /* Five columns per glyph, bit 0 at the top. Digits followed by uppercase. */
 static const uint8_t font[36][5] = {
@@ -128,6 +128,9 @@ static void text(unsigned x, unsigned y, const char *s, unsigned scale, uint16_t
         }
     }
 }
+#define FA_MARKING (!paint_rendering)
+#define FA_MARK paint_mark
+#include "fala/fala_ui.h"
 /* Eight tracks stay visible on HOME. SEQ maps the sixteen white keys to one
  * quarter of the 64-step pattern. All drawing and edits run on app_control. */
 enum { OVERVIEW, STEPS, FM_EDIT, FM_ENV, FM_LFO, TONE_EDIT, MIX, BLE, PROJECT, NAME, EFFECTS, SOURCE, ACTIONS, STEP_EDIT, RHYTHM, FM_QUICK, PRESET_BROWSER, ARP_EDIT, STARTUP, DRUM, FILES, AI };
@@ -142,12 +145,13 @@ static void dp_init(void);
 static void dp_draw(const struct groove_view v[8]);
 static unsigned dp_phase(const struct groove_view *v);
 static const char *dp_song_name(unsigned song);
+static const char *dp_kit_name(unsigned t);
 static int dp_song_load(unsigned song);
 static void dp_menu_draw(void);
 static unsigned dp_item, dp_confirm, dp_delete; /* project menu entry, YES / NO asked, delete asked */
 static void dp_delete_draw(void);
 static unsigned preset_lock; /* bank fixed when the browser comes from the project menu */
-static const uint16_t colors[8] = {0x4287, 0x4287, 0x4287, 0x4287, 0x4287, 0x4287, 0x4287, 0x4287}; /* Drum Peter: one ink */
+static const uint16_t colors[8] = {FA_CORAL, FA_YELLOW, FA_ORANGE, FA_CREAM, FA_CORAL, FA_YELLOW, FA_ORANGE, FA_CREAM};
 static const uint8_t white_keys[16] = {0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26};
 /* FM1 EDIT key IDs 15,17,19,22,24,27,29,31,34,36 minus 14. */
 static const uint8_t edit_keys[10] = {1, 3, 5, 8, 10, 13, 15, 17, 20, 22};
@@ -444,8 +448,9 @@ static void line(int x, int y, int end_x, int end_y, uint16_t color)
 #ifdef FM1_HOST_TEST
 static char web_knobs[4][2][16];
 #endif
-static void knob(unsigned col, const char *label, const char *value, uint16_t color)
+static void knob_note(unsigned col, const char *label, const char *value)
 {
+    (void)col; (void)label; (void)value;
 #ifdef FM1_HOST_TEST
     if (col < 4) {
         memset(web_knobs[col], 0, sizeof web_knobs[col]);
@@ -455,6 +460,10 @@ static void knob(unsigned col, const char *label, const char *value, uint16_t co
         memcpy(web_knobs[col][1], value, n);
     }
 #endif
+}
+static void knob(unsigned col, const char *label, const char *value, uint16_t color)
+{
+    knob_note(col, label, value);
     if (paint_rendering && (paint_top >= 227 || paint_top + PAINT_ROWS <= 195)) return;
     uint32_t sig =
         signature(signature(color, label, (unsigned)strlen(label)), value, (unsigned)strlen(value));
@@ -871,29 +880,30 @@ static __attribute__((noinline)) void tone_draw(const uint8_t values[GROOVE_TONE
         }
     }
 }
+/* The mixer: one liquid column per track. Muted is grey with a cross, solo is lime. */
 static __attribute__((noinline)) void mix_draw(const struct groove_view v[8])
 {
-    if (paint_rendering && (paint_top >= 184 || paint_top + PAINT_ROWS <= 32)) return;
-    unsigned bank = track / 4;
-    if (cache->title_cache != bank) {
-        cache->title_cache = bank;
-        paint_fill(0, 32, 240, 33, BACK);
-        text(8, 35, "MIX  8 TRACKS", 1, TEXT, BACK);
-        text(8, 51, "1-8 MUTE 9-16 SOLO", 1, DIM, BACK);
+    static const fa_look normal = {FA_CORAL, FA_YELLOW, FA_CREAM, 9, 3, 4, 5}, solo = {FA_LIME, FA_ORANGE, FA_CREAM, 9, 3, 4, 5},
+                         mute = {FA_GREY, FA_GREY, FA_GREY, 9, 3, 4, 5};
+    enum { COUNT = 4, STEP = COUNT > 4 ? 29 : 59, WIDE = STEP - 4, LEFT = COUNT > 4 ? 6 : 4 };
+    if (paint_rendering) paint_fill(0, 0, 240, 240, BACK);
+    if (cache->title_cache != track) {
+        cache->title_cache = track;
+        char value[12];
+        value[0] = (char)('1' + track); value[1] = 0;
+        fa_bar(232, "MIXER", value);
     }
-    for (unsigned i = 0; i < 16; ++i) {
-        unsigned t = i & 7U, on = i < 8 ? v[t].muted : v[t].solo;
-        uint32_t sig = on | ((t == track) << 1);
-        if (sig == cache->tile_cache[i])
-            continue;
-        cache->tile_cache[i] = sig;
-        unsigned x = 8 + (i % 4) * 57, y = 72 + (i / 4) * 29;
-        uint16_t bg = on ? colors[t] : PANEL;
-        paint_fill(x, y, 53, 25, bg);
-        if (t == track)
-            frame(x, y, 53, 25, TEXT);
-        text(x + 7, y + 5, i < 8 ? "MUTE" : "SOLO", 1, on ? BACK : DIM, bg);
-        number(x + 37, y + 5, t + 1, 1, 1, on ? BACK : colors[t], bg);
+    for (unsigned t = 0; t < COUNT; ++t) {
+        uint32_t sig = v[t].muted | ((uint32_t)v[t].solo << 1) | ((uint32_t)v[t].volume << 2) | ((uint32_t)(t == track) << 10);
+        if (sig == cache->tile_cache[t]) continue;
+        cache->tile_cache[t] = sig;
+        int x = LEFT + (int)t * STEP;
+        paint_fill((unsigned)x, 52, WIDE, 188, BACK);
+        fa_rect cut = {x, 206, WIDE, 24};
+        fa_tank(x, 52, WIDE, 180, 228 - (int)(v[t].volume * 160U / 127U), v[t].muted ? &mute : v[t].solo ? &solo : &normal, &cut, 1);
+        if (v[t].muted) fa_icon('x', x + WIDE / 2 - 9, 66, 18, FA_INK);
+        fa_text(&fa_label, 18, x + WIDE / 2, 224, dp_kit_name(t), FA_INK, 1);
+        if (t == track) fa_box(x + 3, 235, WIDE - 6, 4, 2, FA_LIME);
     }
 }
 static void radio_line(unsigned slot, unsigned y, const char *value, uint16_t color)
@@ -906,79 +916,61 @@ static void radio_line(unsigned slot, unsigned y, const char *value, uint16_t co
 }
 static __attribute__((noinline)) void project_draw(void)
 {
-    if (project_drawn_revision != groove_project_revision())
-        project_refresh();
-    char name[13];
+    if (project_drawn_revision != groove_project_revision()) project_refresh();
+    char name[13], line[24], right[8];
     groove_project_name(name);
-    uint32_t sig = signature(project_slot, project_stored, 12);
-    sig = signature(sig, &project_stored_result, sizeof project_stored_result);
-    if (cache->title_cache != sig) {
-        cache->title_cache = sig;
-        paint_fill(8, 40, 224, 7, BACK);
-        text(8, 40, "USER", 1, DIM, BACK);
-        number(38, 40, project_slot + 1, 2, 1, ACCENT, BACK);
-        text(52, 40, "/16", 1, DIM, BACK);
-        text(78, 40, project_stored_result < 0 ? "READ ERROR" : project_stored, 1, TEXT, BACK);
+    uint32_t sig = signature(project_slot | (project_reload << 5) | (name_cursor << 6) | (project_operation << 10), project_stored, 12);
+    sig = signature(signature(sig, &project_stored_result, sizeof project_stored_result), &project_result, sizeof project_result);
+    sig = signature(sig, name, 12);
+    if (cache->title_cache == sig) return;
+    cache->title_cache = sig;
+    if (project_reload) {
+        fa_ask("Overwrite?", project_stored, "Save again to confirm.", "Save", "Keep it");
+        return;
     }
-    sig = signature(name_cursor, name, 12);
-    if (cache->middle_cache != sig) {
-        cache->middle_cache = sig;
-        paint_fill(8, 77, 144, 18, BACK);
-        text(8, 77, name, 2, ACCENT, BACK);
-        paint_fill(8 + name_cursor * 12, 93, 10, 2, ACCENT);
+    paint_fill(0, 0, 240, 240, BACK);
+    decimal(right, (int)project_slot + 1, 1); strcat(right, "/16");
+    fa_bar(232, "SAVE", right);
+    fa_box(4, 52, 232, 184, 18, FA_CREAM);
+    fa_nice(line, project_stored_result < 0 ? "Empty slot" : project_stored, sizeof line);
+    fa_text(&fa_label, 20, 18, 82, line, FA_INK, 0);
+    fa_box(12, 98, 216, 46, 12, FA_YELLOW);
+    /* The working name in its real letters, with the cursor under one of them. */
+    int x = 18;
+    for (unsigned i = 0; i < 12; ++i) {
+        char c[2] = {name[i], 0};
+        int w = name[i] == ' ' ? 13 : fa_width(&fa_label, 24, c);
+        fa_text(&fa_label, 24, x, 130, c, FA_INK, 0);
+        if (i == name_cursor) fa_box(x, 135, w, 4, 0, FA_INK);
+        x += w + 1;
     }
-    sig = project_reload;
-    if (cache->row_cache[0] != sig) {
-        cache->row_cache[0] = sig;
-        paint_fill(8, 126, 224, 26, BACK);
-        text(8, 126, project_reload ? "OVERWRITE?" : "SAVE WRITE PROJECT", 1, TEXT, BACK);
-        text(8, 145, project_reload ? "SAVE CONFIRM  HOME X" : "K1 CURSOR  K2 LETTER", 1, DIM, BACK);
-    }
-    if (cache->hint_cache != 1U) {
-        cache->hint_cache = 1U;
-        text(8, 59, "WORKING NAME", 1, DIM, BACK);
-        text(8, 105, "SEL/PRE SLOT", 1, DIM, BACK);
-        text(8, 224, "HOME X  EDIT SOUND", 1, DIM, BACK);
-    }
-    sig = (unsigned)(project_result + 16) | (project_operation << 16);
-    if (cache->row_cache[1] == sig) return;
-    cache->row_cache[1] = sig;
-    const char *status = project_result == GROOVE_PROJECT_EMPTY     ? "NO VALID SAVE"
-                         : project_result == GROOVE_PROJECT_TUNING_SPACE ? "REDUCE SAMPLE BANK"
-                         : project_result == GROOVE_PROJECT_MEMORY  ? "NOT ENOUGH MEMORY"
-                         : project_result == GROOVE_PROJECT_INVALID ? "INVALID PROJECT"
-                         : project_result == FM1_FLASH_BUSY         ? "FLASH BUSY - RETRY"
-                         : project_result == FM1_FLASH_UNAVAILABLE  ? "FLASH NOT READY"
-                         : project_result                           ? "FLASH ERROR - RETRY"
-                         : project_operation == 1                   ? "SAVED"
-                         : project_operation == 3                   ? "SAVING"
-                                                                    : "READY";
-    paint_fill(8, 180, 224, 7, BACK);
-    text(8, 180, status, 1, project_result ? AMBER : GREEN, BACK);
+    fa_text(&fa_label, 18, 18, 172, "K1 place  K2 letter", FA_INK, 0);
+    fa_box(12, 188, 216, 38, 12, project_result ? FA_CORAL : project_operation ? FA_LIME : FA_INK);
+    fa_text(&fa_label, 20, 120, 214, project_result == GROOVE_PROJECT_EMPTY ? "No valid save"
+            : project_result == GROOVE_PROJECT_TUNING_SPACE ? "Reduce sample bank" : project_result == GROOVE_PROJECT_MEMORY ? "Not enough memory"
+            : project_result == GROOVE_PROJECT_INVALID ? "Invalid project" : project_result == FM1_FLASH_BUSY ? "Busy, try again"
+            : project_result == FM1_FLASH_UNAVAILABLE ? "Not ready" : project_result ? "Failed, try again"
+            : project_operation == 1 ? "Saved" : project_operation == 3 ? "Saving" : "Press SAVE", project_result || project_operation ? FA_INK : FA_CREAM, 1);
 }
 static __attribute__((noinline)) void preset_draw(void)
 {
+    unsigned count = preset_bank ? 8U : 16U, first = preset_slot & ~3U;
+    char right[8], n[12];
+    decimal(right, (int)preset_slot + 1, 1); strcat(right, "/"); decimal(n, (int)count, 1); strcat(right, n);
     uint32_t sig = signature(preset_slot | (preset_bank << 8) | (preset_current_slot << 9) | (preset_current_bank << 14) |
                              (preset_loaded << 15), preset_names, sizeof preset_names);
     sig = signature(sig, &project_result, sizeof project_result);
     if (cache->middle_cache == sig) return;
     cache->middle_cache = sig;
-    paint_fill(0, 30, 240, 210, BACK);
-    unsigned count = preset_bank ? 8U : 16U, first = preset_bank ? 0U : preset_slot & 8U;
-    text(8, 36, preset_bank ? "TEMPLATES" : first ? "USER 9-16" : "USER 1-8", 1, DIM, BACK);
-    if (!preset_lock) text(150, 36, "K1 BANK", 1, DIM, BACK);
-    for (unsigned i = 0; i < 8 && first + i < count; ++i) {
-        unsigned slot = first + i, y = 48 + i * 20, on = slot == preset_slot;
-        unsigned loaded = preset_loaded && slot == preset_current_slot && preset_bank == preset_current_bank;
-        paint_fill(4, y, 232, 18, on ? TEXT : BACK);
-        number(8, y + 2, (int)slot + 1, 2, 2, on ? BACK : DIM, on ? TEXT : BACK);
-        text(40, y + 2, preset_names[slot], 2, on ? BACK : TEXT, on ? TEXT : BACK);
-        if (loaded) paint_fill(228, y + 6, 6, 6, on ? BACK : TEXT);
+    paint_fill(0, 0, 240, 240, BACK);
+    fa_bar(232, project_result == GROOVE_PROJECT_EMPTY ? "EMPTY SLOT" : project_result ? "LOAD FAILED" : preset_bank ? "TEMPLATES" : "LOAD", right);
+    for (unsigned i = 0; i < 4 && first + i < count; ++i) {
+        unsigned slot = first + i;
+        char line[20];
+        decimal(line, (int)slot + 1, 1); strcat(line, "  "); strcat(line, preset_names[slot]);
+        fa_list(i, line, slot == preset_slot, preset_loaded && slot == preset_current_slot && preset_bank == preset_current_bank);
     }
-    text(8, 214, project_result == GROOVE_PROJECT_EMPTY ? "EMPTY SLOT" : project_result ? "LOAD FAILED"
-         : preset_bank ? "KEYS 1-8 LOAD  PLAY = START" : "KEYS 1-16 LOAD  PLAY = START", 1,
-         project_result ? AMBER : DIM, BACK);
-    text(8, 228, preset_bank ? "SELECT / PRESETS MOVE  HOME BACK" : "SEL/PRE MOVE  EDIT DELETE", 1, DIM, BACK);
+    fa_scroll(first, count);
 }
 static __attribute__((noinline)) void name_draw(void)
 {
@@ -1249,36 +1241,14 @@ static void (*const *volatile ble_keep_ref)(void);
 #endif
 static __attribute__((noinline, cold, minsize)) void boot_draw(void)
 {
-    /* Drum Peter boot: a classic phone standby screen. Signal bars on the left and
-     * battery bars on the right fill up while the engine starts. No logos. */
-    if (cache->title_cache != 0) {
-        cache->title_cache = 0;
-        /* Antenna glyph and battery cap. */
-        paint_fill(10, 14, 2, 14, TEXT);
-        paint_fill(6, 14, 10, 2, TEXT);
-        paint_fill(8, 16, 2, 2, TEXT);
-        paint_fill(12, 16, 2, 2, TEXT);
-        frame(222, 14, 12, 16, TEXT);
-        paint_fill(225, 11, 6, 3, TEXT);
-        text(72, 52, "DRUM", 4, TEXT, BACK);
-        text(60, 86, "PETER", 4, TEXT, BACK);
-        text(75, 122, "808 909 606 707", 1, DIM, BACK);
-        text(96, 198, "MENU", 2, TEXT, BACK);
-        text((240 - 6 * (sizeof "DRUM PETER " DP_VERSION " / FM1 OPEN " FM1_RELEASE_VERSION - 1)) / 2, 226,
-             "DRUM PETER " DP_VERSION " / FM1 OPEN " FM1_RELEASE_VERSION, 1, DIM, BACK);
-    }
-    if (cache->middle_cache == boot_phase) return;
-    cache->middle_cache = boot_phase;
-    /* Four signal bars (left) and four battery bars (right), bottom up. */
-    unsigned bars = boot_phase / 2U;
-    for (unsigned i = 0; i < 4; ++i) {
-        unsigned y = 150 - i * 26, w = 6 + i * 4;
-        uint16_t color = i < bars ? TEXT : PANEL;
-        paint_fill(6, y, w, 18, color);
-        paint_fill(234 - w, y, w, 18, color);
-    }
-    /* Two-frame blink of the cursor under the title. */
-    paint_fill(114, 140, 12, 3, boot_phase & 1U ? TEXT : BACK);
+    /* The Fala start screen: octopus, app name, community, version. */
+    if (cache->title_cache == 0) return;
+    cache->title_cache = 0;
+    paint_fill(0, 0, 240, 240, FA_LIME);
+    fa_icon('o', 53, 8, 134, FA_INK);
+    fa_text(&fa_name, 34, 120, 172, "Heavy Hands", FA_INK, 1);
+    fa_text(&fa_label, 20, 120, 200, "Beyond Presets", FA_INK, 1);
+    fa_text(&fa_label, 18, 120, 226, DP_VERSION, FA_INK, 1);
 }
 static void draw_page_body(const struct fm1_ble_status *ble)
 {
@@ -1295,14 +1265,22 @@ static void draw_page_body(const struct fm1_ble_status *ble)
         memset(cache->tile_cache, 0xff, sizeof cache->tile_cache);
         memset(cache->meter_cache, 0xff, sizeof cache->meter_cache);
         memset(cache->hlv, 0xff, sizeof cache->hlv);
-        if (visible == PROJECT || visible == PRESET_BROWSER)
-            text(8, 8, visible == PROJECT ? "SAVE PROJECT" : "LOAD PROJECT", 2, ACCENT, BACK);
     }
     if (visible == STARTUP) { boot_draw(); return; }
     if (visible == AI) { if (!paint_rendering) leds(&frame_views[track], DRUM); ai_draw(); return; }
     if (visible == FILES) { if (!paint_rendering) leds(&frame_views[track], visible); dp_menu_draw(); return; }
     const struct groove_view *views = frame_views, *v = &views[track];
     if (!paint_rendering) leds(v, visible);
+    if (visible == MIX) {
+        for (unsigned i = 0; i < 4; ++i) {
+            unsigned t = (track & ~3U) + i;
+            char label[8] = "TRACK 1", value[12];
+            label[6] = (char)('1' + t); decimal(value, views[t].volume, 1);
+            knob_note(i, label, value);
+        }
+        mix_draw(views);
+        return;
+    }
     if (visible == DRUM) {
         dp_draw(views);
         return;
@@ -1504,7 +1482,7 @@ static void draw_page_body(const struct fm1_ble_status *ble)
 static void draw_page(const struct fm1_ble_status *ble)
 {
     draw_page_body(ble);
-    if (boot_active || ai_on || (paint_rendering && paint_top >= 30)) return;
+    if (boot_active || ai_on || page == DRUM || page == PROJECT || page == PRESET_BROWSER || page == FILES || (glo_down && glo_used) || page == MIX || (paint_rendering && paint_top >= 30)) return;
     uint32_t since = 0;
     unsigned active = 1;
     if (glo_down && !glo_used) since = glo_ms;
@@ -1592,6 +1570,9 @@ static int paint_column(void)
     unsigned rows = (hi - lo + 1U) * PAINT_BAND, width = right - left;
     if (width * rows > FM1_SCREEN_DMA_PIXELS) return 0;
     paint_top = lo * PAINT_BAND; paint_rows = rows; paint_x = left; paint_end = right;
+        fa_target.px = paint_pixels;
+        fa_target.x0 = (int)paint_x; fa_target.x1 = (int)paint_end;
+        fa_target.y0 = (int)paint_top; fa_target.y1 = (int)(paint_top + PAINT_ROWS);
     memset(cache, 0xff, sizeof *cache);
     draw_page(&frame_ble);
     int r = fm1_screen_submit(left, paint_top, width, rows, paint_pixels, width * rows);
@@ -1630,6 +1611,9 @@ static void paint_flush(void)
         paint_top = band * PAINT_BAND;
         paint_x = left;
         paint_end = left + width;
+        fa_target.px = paint_pixels;
+        fa_target.x0 = (int)paint_x; fa_target.x1 = (int)paint_end;
+        fa_target.y0 = (int)paint_top; fa_target.y1 = (int)(paint_top + PAINT_ROWS);
         memset(cache, 0xff, sizeof *cache);
         draw_page(&frame_ble);
         /* Rasterize directly into the tightly packed DMA rectangle. */

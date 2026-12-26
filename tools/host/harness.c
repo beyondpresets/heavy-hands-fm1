@@ -37,6 +37,9 @@ unsigned groove_track_role(unsigned track);
 uint64_t groove_drum_steps(unsigned track, unsigned drum);
 
 static unsigned elapsed;
+/* A letter that is not in app/fala/fala_font.h: add it in tools/fala/make.sh. */
+void fala_missing(char ch);
+void fala_missing(char ch) { fprintf(stderr, "fala: no glyph for '%c'\n", ch); }
 extern unsigned long sim_pixels_sent;
 static void run(unsigned ms)
 {
