@@ -1,0 +1,23 @@
+# The pictures on the website (docs/assets): a template with the claps, stopped and playing.
+boot
+wait 300
+tap 9
+hit 4
+wait 60
+hit 4
+wait 3500
+shot drum
+tap 12
+wait 1500
+shot drum-playing
+tap 12
+wait 200
+turn 0 1
+wait 1200
+shot kit-909
+turn 0 1
+wait 1200
+shot kit-606
+turn 0 1
+wait 1200
+shot kit-707

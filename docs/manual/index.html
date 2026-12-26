@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Drum Peter manual</title>
-<meta name="description" content="The complete manual for Drum Peter, drum machine firmware for the M-VAVE FM-1: panel, DRUM page, the 808/909/606/707 kits, songs, project menu, step editing, roll, mixer, blink codes and troubleshooting.">
+<title>Heavy Hands manual</title>
+<meta name="description" content="The complete manual for Heavy Hands, drum machine firmware for the M-VAVE FM-1: panel, DRUM page, the 808/909/606/707 kits, songs, project menu, step editing, roll, mixer, blink codes and troubleshooting.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Asimovian&family=Hanken+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#c7f0d8;--panel:#b5e2c4;--line:#8fb49a;--ink:#43523d;--text:#2b3627;--dim:#4d5e48;--pixel:'Silkscreen',monospace;--mono:'IBM Plex Mono',ui-monospace,monospace}
+:root{--bg:#c7f0d8;--panel:#b5e2c4;--line:#8fb49a;--ink:#43523d;--text:#2b3627;--dim:#4d5e48;--pixel:var(--name);--mono:'IBM Plex Mono',ui-monospace,monospace}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--mono);font-size:16px;line-height:1.65}
@@ -42,12 +42,49 @@ figure{margin:16px 0;max-width:360px}
 figure img{display:block;width:100%;height:auto;image-rendering:pixelated;border:4px solid var(--ink)}
 figcaption{font-size:14px;color:var(--dim);margin-top:6px}
 footer{border-top:3px solid var(--ink);padding:24px;font-size:14px;color:var(--dim);text-align:center}
+/* ---- Fala: the Beyond Presets look, same colours and letters as the app's screen ---- */
+:root{--bg:#fffcf0;--panel:#fcd757;--line:#d9d5c6;--ink:#2f2d28;--text:#2f2d28;--dim:#5e5b52;--dark:#2f2d28;--glow:#eefc57;--off:#5e5b52;--lime:#eefc57;--coral:#fc7a57;--pixel:'Hanken Grotesk',system-ui,sans-serif;--px:var(--pixel);--mono:'Hanken Grotesk',system-ui,sans-serif;--name:'Asimovian','Hanken Grotesk',system-ui,sans-serif}
+body{font-size:17px;font-weight:500}
+h1,h2,.brand,.bar .name,nav .brand,.hero h1{font-family:var(--name);font-weight:400;letter-spacing:0}
+h1{line-height:1}h1 small{letter-spacing:0;font-size:1em;margin-top:0}
+h3,h4,.kicker,.px,th,.btn,kbd,figcaption b,.sym b,.mode b,.state{font-weight:700;letter-spacing:0}
+h3{font-size:18px}.kicker{font-size:15px}
+th{font-size:15px}td:first-child{font-size:15px}figcaption b{font-size:15px;display:block}
+nav,.bar,.bar nav{border-color:var(--ink)}
+header.hero,section.hero{background:var(--panel);border-bottom:0}
+a{text-underline-offset:3px}
+.btn{border-radius:14px;border-width:2px;font-size:16px;background:var(--bg)}
+.btn.primary{background:var(--ink);color:var(--glow);border-color:var(--ink)}.btn.primary:hover{background:#000;color:var(--glow)}
+.btn:hover{background:var(--glow)}
+.card,.mode,.sym,.recipe,.gal figure,.console,.warn,.lcd,.tablewrap,.note.box{border-radius:18px;border-width:2px}
+.card{background:#fff}.mode,.gal figure{background:#fff}.sym:nth-child(3n+1){background:var(--glow)}.sym:nth-child(3n+2){background:var(--panel)}
+.mode b{border-radius:9px;color:var(--glow)}
+.console{background:#fff;overflow:hidden}.console .left{border-width:2px}
+.lcd{background:var(--glow);font-weight:700;border-width:2px}
+.warn{background:var(--panel);border-style:solid;border-color:var(--ink)}
+.steps>li::before{border-radius:12px;border-width:2px;background:var(--ink);color:var(--glow);border-color:var(--ink);font-weight:700}
+.lcd .bars{display:none}.steps li{border-radius:18px;border-width:2px}.order li{border-radius:10px;border-width:2px}
+.checks .mark{border-radius:8px;font-weight:700}.checks .ok .mark{background:var(--ink);color:var(--glow)}
+kbd{border-radius:8px;border-width:2px;background:#fff;padding:2px 8px;font-size:14px}
+code{border-radius:6px;background:#f3eedb}
+figure img,.gal img,.shot img,.device img,.hero-boot img,.toc img{image-rendering:auto;border-radius:6%;border:0}
+.device{border-radius:28px;border:0}.keys span,.net span,.led{border-radius:4px;border-color:var(--ink)}
+.keys span.on,.net span.on{box-shadow:none}
+.panel{border-radius:22px;border:0;color:var(--bg)}
+.panel .bar button,.panel .tog{border-radius:10px;color:var(--bg);border-color:var(--bg);font-weight:700}
+.panel .bar button[aria-pressed="true"]{background:var(--glow);color:var(--ink);border-color:var(--glow)}
+.fn button,.blk button,.wht button{color:var(--bg);border-color:var(--ink);font-weight:700}
+.fn span,.device .note{color:var(--line)}.note{color:var(--dim)}.lcd{color:var(--ink)!important}.toc a,.box{border-radius:12px;border-width:2px}
+.faq details{border-bottom:2px solid var(--line)}
+table{font-size:16px}th,td{border-bottom:1px solid var(--line)}th{border-bottom:2px solid var(--ink)}
+@media (max-width:480px){h1{font-size:46px}}
+main h2{font-family:var(--pixel);font-weight:700}
 </style>
 </head>
 <body>
 <nav aria-label="Main">
   <div class="bar">
-    <a class="brand" href="../">DRUM PETER</a>
+    <a class="brand" href="../">Heavy Hands</a>
     <div class="links"><a href="../">Home</a><a href="../install/">Install</a><a href="#lights">Blink codes</a><a href="#help">Help</a></div>
   </div>
 </nav>
@@ -74,12 +111,12 @@ footer{border-top:3px solid var(--ink);padding:24px;font-size:14px;color:var(--d
 </aside>
 <main>
 <h1>Manual</h1>
-<p class="lead">Drum Peter 0.2 BETA for the M-VAVE FM-1. Built on FM1 Open V14.</p>
+<p class="lead">Heavy Hands 0.3 beta (formerly Drum Peter) for the M-VAVE FM-1. Built on FM1 Open V14.</p>
 <div class="box"><strong>Names used here.</strong> Buttons are written like <kbd>PLAY</kbd>. The seven encoders are <kbd>SELECT</kbd>, <kbd>ALGORITHM</kbd>, <kbd>PRESETS</kbd> and <kbd>K1</kbd>–<kbd>K4</kbd> (the four knobs under the screen). The keyboard has 16 white and 11 black keys.</div>
 
 <h2 id="start">1. First start</h2>
-<p>After installing, the FM-1 shows the Drum Peter start screen for about a second and then opens the <b>DRUM</b> page. Any key or knob skips the start screen.</p>
-<p>If the project in memory is empty (no notes on any track), Drum Peter loads <a href="#songs">song 1</a>, HYPNO 132, and shows <code>SONG 1 LOADED</code>. Press <kbd>PLAY</kbd> to hear it. A project that already has notes is never changed; the FM-1 always starts with the project you saved last.</p>
+<p>After installing, the FM-1 shows the Heavy Hands start screen for about a second and then opens the <b>DRUM</b> page. Any key or knob skips the start screen.</p>
+<p>If the project in memory is empty (no notes on any track), Heavy Hands loads <a href="#songs">song 1</a>, HYPNO 132, and shows <code>SONG 1 LOADED</code>. Press <kbd>PLAY</kbd> to hear it. A project that already has notes is never changed; the FM-1 always starts with the project you saved last.</p>
 <p>Nothing is written to memory until you save with <kbd>SAVE</kbd>. Until then the SAVE light blinks once a second.</p>
 
 <h2 id="panel">2. The panel</h2>
@@ -91,7 +128,7 @@ footer{border-top:3px solid var(--ink);padding:24px;font-size:14px;color:var(--d
 <tr><td><kbd>PRESETS</kbd></td><td>Kit or program of the track</td><td>Step cursor, project slot</td></tr>
 <tr><td><kbd>K1</kbd></td><td>Drum</td><td>Page parameters</td></tr>
 <tr><td><kbd>K2</kbd></td><td>Velocity of the edited step</td><td>Page parameters</td></tr>
-<tr><td><kbd>K3</kbd></td><td>Chance of the edited step</td><td>Page parameters</td></tr>
+<tr><td><kbd>K3</kbd></td><td>Probability of the edited step (PROB)</td><td>Page parameters</td></tr>
 <tr><td><kbd>K4</kbd></td><td>Tune of the drum</td><td>Page parameters</td></tr>
 <tr><td>White keys</td><td>The 16 steps of the selected drum</td><td>Notes, mute/solo, slots</td></tr>
 <tr><td>Black keys</td><td>Pick and play a drum</td><td>Drums, editor shortcuts</td></tr>
@@ -108,12 +145,12 @@ footer{border-top:3px solid var(--ink);padding:24px;font-size:14px;color:var(--d
 </tbody></table></div>
 
 <h2 id="drum">3. The DRUM page</h2>
-<figure><img src="../assets/drum-playing.png" width="480" height="480" alt="DRUM page: header with T1 808 and 120 BPM, eleven drum rows, the playhead on step 5"><figcaption>The DRUM page while playing. The outlined column is the playhead.</figcaption></figure>
+<figure><img src="../assets/drum-playing.png" width="480" height="480" alt="DRUM page: header with T1 808 and 120 BPM, eleven drum rows, the playhead on step 5"><figcaption>The DRUM page while playing. The light column is the playhead.</figcaption></figure>
 <ul>
-<li><b>Header:</b> track number, the kit of the track (808, 909, 606, 707; grey when the track is muted), tempo, a <code>*</code> when there are unsaved edits, and a square that fills on every beat.</li>
-<li><b>Title line:</b> the full name of the selected drum, the number of the edited step, and four boxes for the four 16-step pages. The filled box is the page you see, the dot shows the page that is playing, outlined boxes are past the track's length.</li>
-<li><b>Grid:</b> one row per drum, eleven rows. Dark cells play. The selected drum's label is inverted; any label flashes when its drum plays. The small bar marks the step you edited last.</li>
-<li><b>Knobs:</b> the four values K1–K4 control. The bottom line shows hints and messages.</li>
+<li><b>Name bar:</b> the selected drum in large letters and, on the right, the kit of the track (808, 909, 606, 707; grey when the track is muted). A dot in the corner means unsaved edits. Messages take over the bar for a moment.</li>
+<li><b>Page lines:</b> up to four short lines under the grid, one per 16-step page of the track. White is the page you see, lime the one that is playing.</li>
+<li><b>Grid:</b> eleven rows of 16 steps. The selected drum is a tall row; each hit is a tank filled to its velocity (coral from 120, an accent; yellow below). The other ten drums are thin rows with yellow hits. A small dot marks the step you edited last, a light column the playhead.</li>
+<li><b>Knobs:</b> four fields for K1–K4: DRUM, VELO, PROB and TUNE.</li>
 </ul>
 
 <h2 id="steps">4. Writing steps</h2>
@@ -123,13 +160,13 @@ footer{border-top:3px solid var(--ink);padding:24px;font-size:14px;color:var(--d
 <p>Press a white key: key 1 is step 1 of the page, key 16 is step 16. Press it again to clear the step. The key lights up while the step is set, so the keyboard always shows the selected drum's pattern.</p>
 <h3>Velocity and accent</h3>
 <p>The step you pressed last is the edited step (its key blinks twice a second while stopped). <kbd>K2</kbd> sets its velocity, 0–127. From 120 up it counts as an accent. Velocity belongs to the whole step, so all drums on that step share it.</p>
-<h3>Chance</h3>
+<h3>Probability</h3>
 <p><kbd>K3</kbd> sets how often the edited step plays: 100% always, down to 12% in eighths. Turn right for more often.</p>
 <h3>Tune</h3>
 <p><kbd>K4</kbd> tunes the selected drum. For every other drum setting (decay, tone, snappy, drive, pan…) tap <kbd>EDIT</kbd>; see <a href="#sound">Sound editing</a>.</p>
 
 <h2 id="kit">5. Kits</h2>
-<p>Drum Peter has four drum tracks, one kit each. <kbd>SELECT</kbd> moves between them; the header shows the kit.</p>
+<p>Heavy Hands has four drum tracks, one kit each. <kbd>SELECT</kbd> moves between them; the field on the right of the name bar shows the kit.</p>
 <div class="table"><table>
 <thead><tr><th scope="col">Track</th><th scope="col">Kit</th><th scope="col">Character</th></tr></thead>
 <tbody>
@@ -139,7 +176,7 @@ footer{border-top:3px solid var(--ink);padding:24px;font-size:14px;color:var(--d
 <tr><td>T4</td><td>707</td><td>Round, punchy and clean</td></tr>
 </tbody></table></div>
 <figure><img src="../assets/kit-909.png" width="480" height="480" alt="DRUM page on track 2 with the 909 kit"><figcaption>Track 2, the 909 kit.</figcaption></figure>
-<p>All four kits use the FM1 Open DRUM 808 engine; the 909, 606 and 707 are settings of it. Change any drum with <kbd>EDIT</kbd>: your changes are saved with the project. Tracks 5–8 are switched off in Drum Peter.</p>
+<p>All four kits use the FM1 Open DRUM 808 engine; the 909, 606 and 707 are settings of it. Change any drum with <kbd>EDIT</kbd>: your changes are saved with the project. Tracks 5–8 are switched off in Heavy Hands.</p>
 
 <h2 id="songs">6. Songs</h2>
 <p>Eight songs are built into the firmware as templates. Load them from the <a href="#projects">project menu</a>: <kbd>SAVE</kbd>, key 3 (LOAD TEMPLATE).</p>
@@ -191,15 +228,15 @@ footer{border-top:3px solid var(--ink);padding:24px;font-size:14px;color:var(--d
 <h3>1 · Save project</h3>
 <p>Pick a slot 1–16 with <kbd>SELECT</kbd> or <kbd>PRESETS</kbd>. <kbd>K1</kbd> moves the cursor in the name, <kbd>K2</kbd> changes the letter. <kbd>SAVE</kbd> writes it; on a used slot it asks <code>OVERWRITE?</code> and a second <kbd>SAVE</kbd> confirms.</p>
 <h3>2 · Load saved</h3>
-<p>Your 16 slots as a list of names, eight at a time; it opens on the slot you used last. Press a white key to load that slot, or move with <kbd>SELECT</kbd> / <kbd>PRESETS</kbd> and press <kbd>PLAY</kbd> to load and start. The small square marks the project that is loaded now.</p>
-<p><b>Delete a save:</b> move to it and press <kbd>EDIT</kbd>. It asks <code>DELETE IT?</code> Key 1 or <kbd>SAVE</kbd> = YES, key 2 or any other button = NO. A deleted save cannot be brought back, and undo does not cover it.</p>
+<p>Your 16 slots as a list of names, eight at a time; it opens on the slot you used last. Press a white key to load that slot, or move with <kbd>SELECT</kbd> / <kbd>PRESETS</kbd> and press <kbd>PLAY</kbd> to load and start. The tick marks the project that is loaded now.</p>
+<p><b>Delete a save:</b> move to it and press <kbd>EDIT</kbd>. It asks <code>DELETE?</code> Key 1 or <kbd>SAVE</kbd> = YES, key 2 or any other button = NO. A deleted save cannot be brought back, and undo does not cover it.</p>
 <figure><img src="../assets/delete.png" width="480" height="480" alt="Delete a saved project: delete it? YES / NO"><figcaption>Deleting asks first.</figcaption></figure>
 <h3>3 · Load template</h3>
 <p>The eight built-in <a href="#songs">songs</a>. A template replaces the current project; save it to keep your changes.</p>
 <figure><img src="../assets/songs.png" width="480" height="480" alt="Load template list with the eight built-in songs"><figcaption>The templates.</figcaption></figure>
 <p><kbd>HOME</kbd> on the DRUM page opens the same list too; there <kbd>K1</kbd> switches between your saves and the templates.</p>
 <h3>4 · New project</h3>
-<p>Asks <code>CLEAR THE CURRENT PROJECT?</code> Key 1 or <kbd>SAVE</kbd> = YES, key 2 or <kbd>HOME</kbd> = NO. YES gives an empty project: the four kits with no steps, tempo 130, ARP off, nothing muted, tracks 5–8 off. Your saved slots are not touched, and <kbd>HOME</kbd> + <kbd>SAVE</kbd> undoes it.</p>
+<p>Asks <code>NEW PROJECT?</code> Key 1 or <kbd>SAVE</kbd> = YES, key 2 or <kbd>HOME</kbd> = NO. YES gives an empty project: the four kits with no steps, tempo 130, ARP off, nothing muted, tracks 5–8 off. Your saved slots are not touched, and <kbd>HOME</kbd> + <kbd>SAVE</kbd> undoes it.</p>
 <figure><img src="../assets/confirm.png" width="480" height="480" alt="Clear the current project? YES / NO"><figcaption>New project asks first.</figcaption></figure>
 <ul>
 <li><kbd>HOME</kbd> + <kbd>SAVE</kbd>: undo / redo the last edit.</li>
@@ -250,9 +287,9 @@ footer{border-top:3px solid var(--ink);padding:24px;font-size:14px;color:var(--d
 <h3>Hanging notes</h3>
 <p><kbd>HOME</kbd> + <kbd>PLAY</kbd> stops and silences everything.</p>
 <h3>Back to the original firmware</h3>
-<p>Open the <a href="../install/">installer</a> and choose <b>Restore original V15</b>. Export your projects and samples first: Drum Peter projects do not open on stock firmware.</p>
+<p>Open the <a href="../install/">installer</a> and choose <b>Restore original V15</b>. Export your projects and samples first: Heavy Hands projects do not open on stock firmware.</p>
 </main>
 </div>
-<footer>Drum Peter by BULØKE · built on FM1 Open · GPL-3.0 with the FM1 SDK linking exception · not affiliated with M-VAVE</footer>
+<footer>Heavy Hands by Orion-Musica, part of Beyond Presets · built on FM1 Open · GPL-3.0 with the FM1 SDK linking exception · not affiliated with M-VAVE</footer>
 </body>
 </html>

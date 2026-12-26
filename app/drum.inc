@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only WITH GPL-3.0-linking-exception
- * Drum Peter - DRUM page, kits, songs and the project menu for FM1 Open
- * (two-tone LCD edition).
+ * Heavy Hands (formerly Drum Peter) - DRUM page, kits, songs and the project
+ * menu for FM1 Open, in the Fala 240 screen style.
  *
  * Included once by screen.c, after its drawing helpers and before
  * apply_controls(). Everything here runs on the control task and uses only
@@ -208,7 +208,7 @@ static int dp_song_load(unsigned song)
     return 0;
 }
 /* A fresh start has an empty project (no notes on any track). The first time
- * Drum Peter sees one it loads song 1. A project with notes in it is never touched. */
+ * Heavy Hands sees one it loads song 1. A project with notes in it is never touched. */
 static void dp_setup_once(void)
 {
     if (dp_setup_checked || boot_active) return;
@@ -272,32 +272,15 @@ static void dp_menu_draw(void)
     uint32_t sig = signature(dp_item | (dp_confirm << 2), name, 12);
     if (cache->hlv[0] == sig) return;
     cache->hlv[0] = sig;
-    paint_fill(0, 0, 240, 240, BACK);
-    text(6, 8, "PROJECT", 2, TEXT, BACK);
-    text(6, 32, name, 1, DIM, BACK);
-    paint_fill(0, 44, 240, 2, TEXT);
     if (dp_confirm) {
-        paint_fill(10, 60, 220, 70, TEXT);
-        text(22, 72, "CLEAR THE CURRENT", 1, BACK, TEXT);
-        text(22, 86, "PROJECT?", 2, BACK, TEXT);
-        text(22, 110, "SAVED SLOTS STAY", 1, BACK, TEXT);
-        frame(10, 144, 104, 40, TEXT); frame(126, 144, 104, 40, TEXT);
-        paint_fill(13, 147, 98, 34, TEXT);
-        text(38, 156, "YES", 2, BACK, TEXT);
-        text(164, 156, "NO", 2, TEXT, BACK);
-        text(6, 210, "KEY 1 / SAVE = YES", 1, DIM, BACK);
-        text(6, 224, "KEY 2 / HOME = NO", 1, DIM, BACK);
+        fa_ask("New project?", name, "Saved slots stay.", "Clear it", "Keep it");
         return;
     }
-    static const char *const items[4] = {"SAVE PROJECT", "LOAD SAVED", "LOAD TEMPLATE", "NEW PROJECT"};
-    for (unsigned i = 0; i < 4; ++i) {
-        unsigned y = 54 + i * 38, on = i == dp_item;
-        paint_fill(6, y, 228, 32, on ? TEXT : PANEL);
-        number(14, y + 9, (int)i + 1, 1, 2, on ? BACK : DIM, on ? TEXT : PANEL);
-        text(40, y + 9, items[i], 2, on ? BACK : TEXT, on ? TEXT : PANEL);
-    }
-    text(6, 210, "SELECT / KEYS 1-4", 1, DIM, BACK);
-    text(6, 224, "SAVE = OPEN  HOME = BACK", 1, DIM, BACK);
+    paint_fill(0, 0, 240, 240, BACK);
+    fa_bar(232, "PROJECT", 0);
+    static const char *const items[4] = {"1  SAVE", "2  LOAD SAVED", "3  TEMPLATES", "4  NEW PROJECT"};
+    for (unsigned i = 0; i < 4; ++i) fa_list(i, items[i], i == dp_item, 0);
+    fa_scroll(0, 4);
 }
 
 /* ---- Delete a saved project (load list, user slots) ------------------------- */
@@ -328,19 +311,7 @@ static void dp_delete_draw(void)
     uint32_t sig = signature(preset_slot, preset_names[preset_slot], 12);
     if (cache->hlv[1] == sig) return;
     cache->hlv[1] = sig;
-    paint_fill(0, 30, 240, 210, BACK);
-    text(8, 38, "DELETE A SAVED PROJECT", 1, DIM, BACK);
-    paint_fill(10, 52, 220, 84, TEXT);
-    number(22, 62, (int)preset_slot + 1, 2, 2, BACK, TEXT);
-    text(52, 62, preset_names[preset_slot], 2, BACK, TEXT);
-    text(22, 88, "DELETE IT?", 2, BACK, TEXT);
-    text(22, 114, "THIS CANNOT BE UNDONE", 1, BACK, TEXT);
-    frame(10, 148, 104, 40, TEXT); frame(126, 148, 104, 40, TEXT);
-    paint_fill(13, 151, 98, 34, TEXT);
-    text(38, 160, "YES", 2, BACK, TEXT);
-    text(164, 160, "NO", 2, TEXT, BACK);
-    text(6, 210, "KEY 1 / SAVE = YES", 1, DIM, BACK);
-    text(6, 224, "KEY 2 / ANY OTHER = NO", 1, DIM, BACK);
+    fa_ask("Delete?", preset_names[preset_slot], "You can't undo this.", "Delete", "Keep it");
 }
 
 /* ---- Controls -------------------------------------------------------------- */
@@ -459,139 +430,124 @@ static unsigned dp_phase(const struct groove_view *v)
     return since >= dp_step_ms ? 255U : since * 256U / (dp_step_ms ? dp_step_ms : 1U);
 }
 
-/* ---- Drawing (240 x 240) -------------------------------------------------- */
-/* Mark one 10 px grid cell; the playhead column goes to the LCD in one piece. */
+/* ---- Drawing (240 x 240, Fala: grid) -------------------------------------- */
+/* All drums of the kit as lanes of sixteen steps. The selected drum is tall
+ * and shows each step's velocity as a liquid level; lime is the playhead. */
+enum { DP_TOP = 52, DP_AREA = 110, DP_TALL = 40 };
+static unsigned dp_lane_y(unsigned r, unsigned rows)
+{
+    unsigned pitch = rows > 1U ? (DP_AREA - DP_TALL - 2U) / (rows - 1U) : 0U;
+    if (pitch > 14U) pitch = 14U;
+    return DP_TOP + r * pitch + (r > drum && rows > 1U ? DP_TALL + 2U - pitch : 0U);
+}
+static unsigned dp_lane_h(unsigned r, unsigned rows)
+{
+    unsigned pitch = rows > 1U ? (DP_AREA - DP_TALL - 2U) / (rows - 1U) : 0U;
+    return r == drum || rows < 2U ? DP_TALL : (pitch > 14U ? 14U : pitch) - 2U;
+}
+static unsigned dp_cell_x(unsigned i) { return 4U + i * 14U + (i / 4U) * 3U; }
+/* Mark one cell; the playhead column goes to the LCD in one piece. */
 static void dp_cell_mark(unsigned i, unsigned y, unsigned h)
 {
     if (i >= 16U) return;
-    paint_mark(36 + i * 12 + (i / 4) * 2, y, 10, h);
+    paint_mark(dp_cell_x(i), y, 12, h);
     for (unsigned b = y / PAINT_BAND; b <= (y + h - 1) / PAINT_BAND; ++b) paint_atomic |= 1U << b;
 }
-/* One row per drum, or a single NOTE row for a melodic track. A step change
- * repaints only the old and new playhead cells, not whole rows. */
-static void dp_draw_rows(const struct groove_view *sel, unsigned first, unsigned box, unsigned phase)
+static void dp_draw_rows(const struct groove_view *sel, unsigned first)
 {
-    unsigned pads = dp_pads(), rows = pads ? pads : 1U, rh = pads > 8 ? 11U : pads ? 15U : 60U;
+    static const fa_look beat = {FA_CORAL, FA_YELLOW, FA_CREAM, 5, 2, 4, 4}, off = {FA_YELLOW, FA_ORANGE, FA_CREAM, 5, 2, 4, 4},
+                         now = {FA_LIME, FA_ORANGE, FA_CREAM, 5, 2, 4, 4};
+    unsigned pads = dp_pads(), rows = pads ? pads < 11U ? pads : 11U : 1U;
     unsigned length = sel->sequence_length ? sel->sequence_length : 16U;
     unsigned head = sel->playing && (sel->play_step & ~15U) == first ? (sel->play_step & 15U) : 16U;
-    /* Clear what a taller grid of another track left under this one. */
-    unsigned bottom = 48 + rows * rh;
-    if (!(paint_rendering && (paint_top >= 172 || paint_top + PAINT_ROWS <= bottom)) &&
-        cache->hlv[DP_C_REST] != (bottom | (box << 8))) {
-        cache->hlv[DP_C_REST] = bottom | (box << 8);
-        if (bottom < 172) paint_fill(0, bottom, 240, 172 - bottom, BACK);
-    }
-    for (unsigned r = 0; r < rows && r < 11; ++r) {
-        unsigned y = 48 + r * rh;
-        if (paint_rendering && (y >= paint_top + PAINT_ROWS || y + rh <= paint_top)) continue;
+    struct groove_step cells[16];
+    groove_sequence_read(track, first, cells, 16);
+    for (unsigned r = 0; r < rows; ++r) {
+        unsigned tall = r == drum || rows < 2U, y = dp_lane_y(r, rows), h = dp_lane_h(r, rows);
+        if (paint_rendering && (y >= paint_top + PAINT_ROWS || y + h + 2U <= paint_top)) continue;
         uint64_t lane = pads ? groove_drum_steps(track, r) : sel->active_steps;
         uint32_t bits = (uint32_t)((lane >> first) & 0xffffU);
-        /* The label flash starts one frame after the column moves: its own small update. */
-        unsigned hit = head < 16U && ((bits >> head) & 1U) && phase < 110U && !sel->muted &&
-            frame_time != dp_step_at;
-        uint32_t meta = ((r == drum) << 5) | (box << 7) | ((first / 16U) << 8) |
-            ((length / 16U) << 11) | ((cursor - first < 16U ? cursor - first : 31U) << 14) | (rows << 19);
-        uint32_t sig = signature(meta, &bits, sizeof bits);
-        unsigned state = head | (hit << 5);
+        uint32_t sig = signature(y | (h << 8) | ((first / 16U) << 14) | ((length / 16U) << 16) |
+            ((tall && cursor - first < 16U ? cursor - first : 31U) << 20), &bits, sizeof bits);
+        if (tall) for (unsigned i = 0; i < 16; ++i) sig = signature(sig, &cells[i].velocity, 1);
         if (sig == cache->hlv[DP_C_ROW + r]) {
             unsigned old = cache->dp_state[r];
-            if (old == state) continue;
-            cache->dp_state[r] = (uint8_t)state;
-            if ((old & 31U) != head) { dp_cell_mark(old & 31U, y, rh - 2); dp_cell_mark(head, y, rh - 2); }
-            if ((old ^ state) & 32U) paint_mark(2, y, 30, rh - 2);
+            if (old == head) continue;
+            cache->dp_state[r] = (uint8_t)head;
+            dp_cell_mark(old, y, h); dp_cell_mark(head, y, h);
             continue;
         }
         cache->hlv[DP_C_ROW + r] = sig;
-        cache->dp_state[r] = (uint8_t)state;
-        paint_fill(0, y, 240, rh, BACK);
-        /* Label: inverted for the selected drum, flashes on every hit. */
-        unsigned lit = (r == drum) ^ hit;
-        paint_fill(2, y, 30, rh - 2, lit ? TEXT : BACK);
-        text(4, y + (rh - 9) / 2, pads ? groove_pad_label(track, r) : "NOTE", 1, lit ? BACK : TEXT, lit ? TEXT : BACK);
-        for (unsigned i = 0; i < 16; ++i) {
-            unsigned x = 36 + i * 12 + (i / 4) * 2, on = (bits >> i) & 1U;
-            if (first + i >= length) frame(x, y, 10, rh - 2, PANEL);
-            else if (i == head) {
-                paint_fill(x, y, 10, rh - 2, TEXT);
-                paint_fill(x + 2, y + 2, 6, rh - 6, on ? DIM : BACK);
-            } else paint_fill(x, y, 10, rh - 2, on ? TEXT : PANEL);
-            if (r == drum && first + i == cursor && i != head) paint_fill(x + 3, y + rh - 5, 4, 2, on ? BACK : TEXT);
+        cache->dp_state[r] = (uint8_t)head;
+        paint_fill(0, y, 240, h + 2U, BACK);
+        for (unsigned i = 0; i < 16 && first + i < length; ++i) {
+            int x = (int)dp_cell_x(i);
+            unsigned on = (bits >> i) & 1U;
+            if (!tall) fa_box(x, (int)y, 12, (int)h, 2, i == head ? on ? FA_LIME : FA_GREY : on ? FA_YELLOW : FA_SLATE);
+            else if (!on) fa_box(x, (int)y, 12, (int)h, 5, i == head || first + i == cursor ? FA_GREY : FA_SLATE);
+            else fa_tank(x, (int)y, 12, (int)h, (int)y + 37 - (int)(cells[i].velocity * 29U / 127U), i == head ? &now : i & 3U ? &off : &beat, 0, 0);
+            if (tall && first + i == cursor) fa_box(x + 3, (int)y + 31, 6, 6, 3, FA_INK);
         }
     }
 }
 static void dp_draw(const struct groove_view v[8])
 {
     const struct groove_view *sel = &v[track];
-    unsigned pads = dp_pads(), box = 0;
-    unsigned phase = dp_phase(sel), first = step_first(sel);
+    unsigned pads = dp_pads(), phase = dp_phase(sel), first = step_first(sel);
     unsigned beat = sel->playing && (sel->play_step & 3U) == 0 && phase < 160U;
     unsigned length = sel->sequence_length ? sel->sequence_length : 16U;
-    /* Header: track, engine chip, tempo, unsaved mark, beat square. */
-    if (!(paint_rendering && paint_top >= 30)) {
-        uint32_t sig = track | (sel->type << 3) | ((uint32_t)sel->tempo << 6) |
-            ((uint32_t)groove_project_dirty() << 17) | ((uint32_t)sel->muted << 18);
-        /* The beat square alone changes on every beat: send just that square. */
-        if (sig == cache->hlv[DP_C_HEAD] && cache->dp_state[11] != beat) paint_fill(223, 9, 10, 10, beat ? TEXT : BACK);
+    if (paint_rendering) paint_fill(0, 0, 240, 240, BACK);
+    /* Name bar: the drum, or a message; then the kit, lime on the beat. */
+    if (!(paint_rendering && paint_top >= 50)) {
+        uint32_t sig = drum | (track << 4) | (sel->type << 7) | ((uint32_t)groove_project_dirty() << 10) | ((uint32_t)sel->muted << 11);
+        if (notice) sig = signature(sig, notice, (unsigned)strlen(notice));
+        if (sig == cache->hlv[DP_C_HEAD] && cache->dp_state[11] != beat && !notice) paint_mark(172, 4, 64, 44);
         cache->dp_state[11] = (uint8_t)beat;
         if (sig != cache->hlv[DP_C_HEAD]) {
             cache->hlv[DP_C_HEAD] = sig;
-            paint_fill(0, 0, 240, 27, BACK);
-            text(6, 8, "T", 2, TEXT, BACK);
-            number(18, 8, (int)track + 1, 1, 2, TEXT, BACK);
-            paint_fill(34, 6, 38, 18, sel->muted ? DIM : TEXT);
-            text(36, 8, pads ? dp_kit_name(track) : dp_source_short(sel->type), 2, BACK, sel->muted ? DIM : TEXT);
-            number(84, 8, sel->tempo, 3, 2, TEXT, BACK);
-            text(122, 15, groove_project_dirty() ? "BPM *" : "BPM  ", 1, DIM, BACK);
-            text(156, 8, "DRUM PETER", 1, DIM, BACK);
-            frame(220, 6, 16, 16, TEXT);
-            paint_fill(223, 9, 10, 10, beat ? TEXT : BACK);
-        }
-    }
-    /* Title: drum or track name, cursor step and the four 16-step pages. */
-    if (!(paint_rendering && (paint_top >= 46 || paint_top + PAINT_ROWS <= 30))) {
-        unsigned playing_page = sel->playing ? sel->play_step / 16U : 7U;
-        uint32_t sig = drum | (track << 4) | ((first / 16U) << 7) | ((length / 16U) << 10) |
-            (playing_page << 13) | ((uint32_t)sel->type << 17) | (cursor << 20);
-        if (sig != cache->hlv[DP_C_TITLE]) {
-            cache->hlv[DP_C_TITLE] = sig;
-            paint_fill(0, 30, 240, 16, BACK);
-            text(4, 34, pads ? groove_pad_name(track, drum) : "STEPS", 1, TEXT, BACK);
-            number(118, 34, (int)cursor + 1, 2, 1, DIM, BACK);
-            for (unsigned p = 0; p < 4; ++p) {
-                unsigned x = 156 + p * 20;
-                if (p * 16 >= length) { frame(x, 33, 16, 9, PANEL); continue; }
-                paint_fill(x, 33, 16, 9, p == first / 16 ? TEXT : PANEL);
-                if (p == playing_page) paint_fill(x + 6, 36, 4, 3, p == first / 16 ? BACK : TEXT);
+            if (notice) fa_notice(notice);
+            else {
+                paint_fill(0, 0, 240, 50, BACK);
+                fa_bar(164, pads ? groove_pad_name(track, drum) : "STEPS", 0);
+                fa_box(172, 4, 64, 44, 14, sel->muted ? FA_GREY : beat ? FA_LIME : FA_CREAM);
+                fa_text(&fa_label, 24, 204, 35, pads ? dp_kit_name(track) : dp_source_short(sel->type), FA_INK, 1);
+                if (groove_project_dirty()) fa_box(224, 9, 7, 7, 3, FA_INK); /* not saved yet */
+                if (sel->muted) fa_icon('x', 176, 6, 14, FA_INK);
             }
         }
     }
-    dp_draw_rows(sel, first, box, phase);
+    dp_draw_rows(sel, first);
+    /* The four pages of sixteen steps: shown cream, playing lime. */
+    {
+        unsigned playing_page = sel->playing ? sel->play_step / 16U : 7U;
+        uint32_t sig = first | (length << 8) | (playing_page << 16);
+        if (sig != cache->hlv[DP_C_TITLE]) {
+            cache->hlv[DP_C_TITLE] = sig;
+            paint_fill(0, 163, 240, 9, BACK);
+            for (unsigned p = 0; p < 4 && p * 16U < length; ++p)
+                fa_box(4 + (int)p * 59, 165, 55, 5, 2, p == playing_page ? FA_LIME : p == first / 16U ? FA_CREAM : FA_SLATE);
+        }
+    }
     /* K1..K4. */
-    char value[12];
+    char value[4][12];
     struct groove_view cell = {0};
     groove_get_view(track, cursor, &cell);
-    if (pads) strcpy(value, groove_pad_label(track, drum));
-    else note_name(cell.step.velocity ? cell.step.note : selected_note, value);
-    knob(0, pads ? "K1 DRUM" : "K1 NOTE", value, TEXT);
-    decimal(value, (int)groove_step_setting(track, cursor, 0), 1);
-    knob(1, "K2 VELO", value, TEXT);
+    if (pads) strcpy(value[0], groove_pad_label(track, drum));
+    else note_name(cell.step.velocity ? cell.step.note : selected_note, value[0]);
+    decimal(value[1], (int)groove_step_setting(track, cursor, 0), 1);
     unsigned chance = groove_step_setting(track, cursor, 2);
-    decimal(value, chance ? (int)((chance * 100U + 4U) / 8U) : 100, 1);
-    strcat(value, "%");
-    knob(2, "K3 CHANCE", value, TEXT);
+    decimal(value[2], chance ? (int)((chance * 100U + 4U) / 8U) : 100, 1);
     uint8_t values[GROOVE_TONE_PARAMS];
     unsigned dx7 = !pads && sel->type == GROOVE_DX7;
-    if (dx7) decimal(value, sel->volume, 1);
-    else if (groove_tone_copy(track, pads ? drum : 0, values) < 0) strcpy(value, "--");
-    else decimal(value, values[pads ? dp_tune_parameter(track, drum) : 0], 1);
-    knob(3, pads ? "K4 TUNE" : dx7 ? "K4 VOLUME" : "K4 CUTOFF", value, TEXT);
-    if (!(paint_rendering && paint_top + PAINT_ROWS <= 229)) {
-        const char *hint = notice ? notice : "WHITE STEPS  BLACK DRUMS  SAVE MENU";
-        uint32_t sig = signature(0, hint, (unsigned)strlen(hint));
-        if (sig != cache->hlv[DP_C_HINT]) {
-            cache->hlv[DP_C_HINT] = sig;
-            paint_fill(0, 229, 240, 11, BACK);
-            text(4, 231, hint, 1, DIM, BACK);
-        }
+    if (dx7) decimal(value[3], sel->volume, 1);
+    else if (groove_tone_copy(track, pads ? drum : 0, values) < 0) strcpy(value[3], "--");
+    else decimal(value[3], values[pads ? dp_tune_parameter(track, drum) : 0], 1);
+    const char *const labels[4] = {pads ? "DRUM" : "NOTE", "VELO", "PROB", pads ? "TUNE" : dx7 ? "VOLUME" : "CUTOFF"};
+    for (unsigned i = 0; i < 4; ++i) {
+        knob_note(i, labels[i], value[i]);
+        uint32_t sig = signature(signature(i, labels[i], (unsigned)strlen(labels[i])), value[i], (unsigned)strlen(value[i]));
+        if (cache->foot_cache[i] == sig) continue;
+        cache->foot_cache[i] = sig;
+        fa_chip(i, labels[i], value[i], FA_CREAM);
     }
 }

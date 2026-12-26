@@ -1,4 +1,4 @@
-# Drum Peter: test, build the firmware and the installer site in the cloud.
+# Heavy Hands: test, build the firmware and the installer site in the cloud.
 # Runs on every push to main, on version tags (v*), or by hand:
 # Actions > build > Run workflow.
 # Result: the "drum-peter" download (firmware, installer, checksum). On a public
@@ -10,6 +10,7 @@ on:
   push:
     branches: [main]
     tags: ['v*']
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -50,7 +51,7 @@ jobs:
         timeout-minutes: 40
         run: ./tools/ci/Install-JieLi.ps1
 
-      - name: Build Drum Peter (firmware + installer + site)
+      - name: Build Heavy Hands (firmware + installer + site)
         shell: pwsh
         timeout-minutes: 30
         run: |
@@ -67,7 +68,7 @@ jobs:
           $all = & $nm --print-size --size-sort --radix=d $elf
           Write-Host '--- 100 largest symbols ---'
           $all | Select-Object -Last 100 | ForEach-Object { Write-Host $_ }
-          Write-Host '--- Drum Peter / screen symbols ---'
+          Write-Host '--- Heavy Hands / screen symbols ---'
           $all | Select-String 'dp_|boot_draw|screen|paint|draw|text|glyph|font|leds' | Select-Object -Last 80 | ForEach-Object { Write-Host $_ }
 
       - uses: actions/upload-artifact@v4
@@ -118,7 +119,7 @@ jobs:
           pre=""
           case "$tag" in *-*) pre="--prerelease" ;; esac
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" $pre \
-            --title "Drum Peter $tag" \
+            --title "Heavy Hands $tag" \
             --notes-file <(printf '%s\n\n%s\n' \
               "Firmware for the M-VAVE FM-1. Install it with the web installer (Chrome or Edge) or with the M-VAVE workbench." \
               "SHA-256: $(cut -d' ' -f1 dist/downloads/SHA256SUMS.txt)") \

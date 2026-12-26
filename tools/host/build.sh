@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-only WITH GPL-3.0-linking-exception
-# Drum Peter host test: compile the real app + screen code natively with the
+# Heavy Hands host test: compile the real app + screen code natively with the
 # browser simulator platform, run every script in tools/host/tests and save
 # PNG screenshots to build/host/. Needs clang (or gcc) and Python 3 with Pillow
 # for the pictures. Usage, from the repository root:  sh tools/host/build.sh
@@ -10,7 +10,7 @@ out="$root/build/host"
 cc=${CC:-clang}
 mkdir -p "$out/obj"
 inc="-I$root/web/engine -I$root/web/synth -I$root/third_party/synth -I$root/sdk/include -I$root/app/synth -I$root/app"
-flags="-std=c11 -O1 -fwrapv -fno-fast-math -ffp-contract=off -DFM1_HOST_TEST -DFM1_OPEN_WEB -Wall -Wextra -Werror -Wno-unused-function -Wno-array-parameter"
+flags="-std=c11 -O1 -fwrapv -fno-fast-math -ffp-contract=off -DFM1_HOST_TEST -DFALA_CHECK -DFM1_OPEN_WEB -Wall -Wextra -Werror -Wno-unused-function -Wno-array-parameter"
 objs=""
 for src in "$root"/app/*.c "$root"/web/engine/*.c "$root"/web/synth/*.c "$root"/third_party/synth/*.c "$root"/tools/host/harness.c; do
     [ -f "$src" ] || continue
