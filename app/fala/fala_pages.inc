@@ -67,7 +67,7 @@ static void pg_word(const char *word, const char *line, uint16_t color)
     paint_fill(0, PG_TOP, 240, PG_H, BACK);
     fa_box(4, PG_TOP, 232, PG_H, 18, color);
     fa_nice(nice, word, sizeof nice);
-    fa_text(&fa_name, 36, 120, PG_TOP + (line[0] ? 58 : 70), nice, FA_INK, 1);
+    fa_text(fa_face(nice), 36, 120, PG_TOP + (line[0] ? 58 : 70), nice, FA_INK, 1);
     fa_nice(nice, line, sizeof nice);
     fa_text(&fa_label, 20, 120, PG_TOP + 92, nice, FA_INK, 1);
 }
@@ -167,7 +167,7 @@ static void pg_parts(unsigned part, unsigned count)
         if (strlen(groove_pad_label(track, i)) < 3U) strcpy(line, groove_pad_label(track, i)); else fa_nice(line, groove_pad_label(track, i), sizeof line);
         paint_fill(x, y, 55, step, BACK);
         fa_box((int)x, (int)y, 55, (int)step - 4, 9, i == part ? FA_LIME : FA_SLATE);
-        fa_text(&fa_label, 18, (int)x + 27, (int)(y + step / 2U) + 4, line, i == part ? FA_INK : FA_CREAM, 1);
+        fa_text(&fa_label, strlen(line) > 4U ? 16 : 18, (int)x + 27, (int)(y + step / 2U) + 4, line, i == part ? FA_INK : FA_CREAM, 1);
     }
 }
 /* A line of letters to edit, with the cursor under one of them. */
@@ -249,11 +249,11 @@ static __attribute__((noinline)) void pg_arp(const struct groove_view *v)
     pg_bar(drums ? "ROLL" : "ARPEGGIO", v);
     pg_word(!on ? "OFF" : groove_arp_setting(track, 5) ? "HOLD" : "ON", arp_page ? "PAGE 2/2" : "PAGE 1/2", on ? FA_LIME : FA_GREY);
     if (!arp_page) {
-        decimal(range, groove_arp_setting(track, 2) + 1, 1); strcat(range, " oct");
+        decimal(range, groove_arp_setting(track, 2) + 1, 1); 
         decimal(gate, (groove_arp_setting(track, 3) + 1) * 25, 1); strcat(gate, "%");
         knob(0, "RATE", rates[groove_arp_setting(track, 0)], 0);
         knob(1, "MODE", modes[groove_arp_setting(track, 1)], 0);
-        knob(2, "RANGE", drums ? "--" : range, 0);
+        knob(2, "OCTAVES", drums ? "--" : range, 0);
         knob(3, "GATE", drums ? "--" : gate, 0);
     } else {
         decimal(gate, groove_arp_setting(track, 4), 1); strcat(gate, "%");
@@ -314,6 +314,11 @@ static __attribute__((noinline)) void pg_tone(const uint8_t *values, const struc
     char title[16];
     strcpy(title, groove_pad_count(track) ? type == GROOVE_808 && part == GROOVE_DRUMS ? "KIT" : groove_pad_name(track, part) : source_names[type]);
     pg_bar(title, v);
+    if (cache->middle_shape != (type | (track << 4))) { /* another kind of picture: start clean */
+        cache->middle_shape = type | (track << 4);
+        memset(cache->tile_cache, 0xff, sizeof cache->tile_cache);
+        paint_fill(0, PG_TOP, 240, PG_H + 2, BACK);
+    }
     if (groove_pad_count(track)) {
         pg_parts(part, type == GROOVE_SAMPLE ? groove_pad_count(track) : GROOVE_DRUMS + (page != FM_ENV));
         return;
@@ -330,7 +335,7 @@ static __attribute__((noinline)) void pg_tone(const uint8_t *values, const struc
 static const char *pg_title(unsigned visible)
 {
     static const char *const seq[] = {"", "THIS STEP", "RHYTHM", "LOCK", "SYNC", "MIDI track", "MIDI ports", "TRACK ROLE"};
-    if (visible == FM_ENV) return "ENVELOPE";
+    if (visible == FM_ENV) return frame_controls.enabled ? "ENVELOPE" : "ENV IS OFF";
     if (visible != STEPS) return fm_pages[fm_group].title;
     if (seq_page == 3 && groove_step_setting(track, cursor, 5)) return groove_lock_parameter_name(track, groove_step_setting(track, cursor, 5) - 1);
     if (seq_page) return seq[seq_page & 7U];
